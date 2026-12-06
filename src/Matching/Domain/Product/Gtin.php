@@ -11,6 +11,13 @@ final readonly class Gtin
     /** Rejects placeholders such as all zeros: the shortest GTIN format, EAN-8, has 8 digits. */
     private const int MINIMUM_SIGNIFICANT_DIGITS = 8;
 
+    /**
+     * GS1 ranges for internal use, as prefixes of the 14-digit value:
+     * EAN-13 starting with 2, EAN-13 starting with 02 or 04 (UPC-12 starting with 2 or 4),
+     * and EAN-8 starting with 2. EAN-8 starting with 0 is already malformed.
+     */
+    private const array RESTRICTED_CIRCULATION_PREFIXES = ['02', '002', '004', '0000002'];
+
     public string $value;
 
     public function __construct(string $value)
@@ -26,6 +33,20 @@ final readonly class Gtin
         }
 
         $this->value = $padded;
+    }
+
+    /**
+     * Valid, but only unique within one company: never evidence that two products are the same.
+     */
+    public function isRestrictedCirculationNumber(): bool
+    {
+        foreach (self::RESTRICTED_CIRCULATION_PREFIXES as $prefix) {
+            if (str_starts_with($this->value, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function isWellFormed(string $value): bool
