@@ -1,0 +1,83 @@
+# Decisions
+
+Key design decisions, with the alternatives we discarded. New decisions are added at the end.
+
+## D-001 Rules, not machine learning, for the confidence policy
+
+- **Decision**: hand-set, ordered rules with configured thresholds.
+- **Discarded**: a trained classifier or learned Fellegi–Sunter weights; LLM-based matching.
+- **Why**: there are no labels, the time budget is short, and every decision must carry an explainable reason. Learned weights come later, from reviewer decisions.
+
+## D-002 A non-match is a decision, not an exception
+
+- **Decision**: connection, suggestion and non-match are all valid results of matching a pair. Exceptions are reserved for broken invariants and invalid input.
+- **Discarded**: throwing on a non-match; modelling refusals as domain events.
+- **Why**: two products being different is a normal answer, not a refused operation. Invalid input (e.g. an invalid GTIN) and broken invariants (e.g. a second automatic connection in one store) must still fail loudly.
+
+## D-003 The ambiguity guard is a separate per-store policy
+
+- **Decision**: after the per-pair confidence policy, a separate policy demotes all connections when one rival store has more than one.
+- **Discarded**: a rule inside the per-pair chain; a check inside the aggregate; letting the connections collection throw and catching it.
+- **Why**: the guard must see every pair at once. Keeping it out of the aggregate keeps the aggregate orchestrating only, and avoids exceptions as control flow.
+- **Amended by D-012**: the guard now keeps several connections in one store when they are equivalent offers, and demotes them only when they differ from each other.
+
+## D-004 Multi-pass blocking: GTIN plus brand and title tokens
+
+- **Decision**: the union of a same-GTIN lookup and a same-brand, shared-title-token lookup, with a frequent-token cutoff and a top-K limit.
+- **Discarded**: GTIN only (misses about 86% of the sample); comparing every pair (does not scale); embedding search (needs extra infrastructure and is harder to explain).
+- **Why**: cheap, explainable, and each pass covers the other's blind spot.
+
+## D-005 Private and public products are separate types
+
+- **Decision**: two types instead of one product with an environment flag.
+- **Discarded**: a single product type.
+- **Why**: their trust differs, and the two sides of a match must never be swapped by mistake.
+
+## D-006 Sanitization is an Anti-Corruption Layer; GTIN rules stay in the domain
+
+- **Decision**: parsing raw records and `Attributes` lives in infrastructure. GTIN validation and trust levels live in the domain.
+- **Discarded**: everything in the domain (couples it to the raw format); everything in the data source reader (business rules in infrastructure).
+- **Why**: source quirks stay out of the model, and business rules stay testable without files.
+
+## D-007 Automatic matching only fills missing connections
+
+- **Decision**: rival stores where the private product already has a connection are skipped. Manual connections are never changed.
+- **Discarded**: re-evaluating and overwriting all connections on every run.
+- **Why**: a person's decision is more trustworthy than an automatic one, and re-evaluating existing connections adds cost without adding coverage.
+- **Amended by D-012**: a store with a connection is no longer skipped. Existing connections are still never changed, but an equivalent offer of a connected product can be added.
+
+## D-008 The prototype streams the public file once and keeps only plausible candidates in memory
+
+- **Decision**: load the private catalogue into memory. Stream the public file once and keep only eligible products (the domain's candidate eligibility rule) whose GTIN or brand appears in the private catalogue, reduced to the features we compare. Match each private product and write its result straight away.
+- **Discarded**: loading the whole public file (it does not fit in memory); SQLite staging with per-chunk checkpoints (it solves snapshot scale, which the requirements only ask us to discuss, and costs a large share of the budget); DuckDB (risky from PHP through FFI); external sort-merge or hash partitioning (more code, same result on the sample).
+- **Why**: the requirements give the volume snapshot "for architecture discussion only". The prototype must run on the sample and on a held-out dataset of similar shape. The path to production volumes is explained in the design document.
+
+## D-009 How matches change after a product changes
+
+- **Decision**: only identity-relevant changes (GTIN, brand, title, variant, `Active`) affect matches. An automatic connection becomes inactive when its public product becomes inactive or its GTIN now conflicts. A manual connection is never deactivated automatically; it is sent to match review instead. Rejections are kept, and a rejected pair is proposed again only after an identity-relevant change to either product.
+- **Discarded**: never deactivating connections (stale connections reach reporting); deactivating manual connections automatically too (overrides a person's decision); forgetting rejections (reviewers see the same wrong pair on every run); never proposing a rejected pair again (a corrected GTIN could never be reconsidered); reacting to any change, such as price or stock (constant churn with no identity meaning).
+- **Why**: a doubtful connection must not stay active, and a person's decision is only reviewed by a person. These rules answer open questions in the README, so they may change once those questions are answered.
+
+## D-010 Indexing is a component of its own, separate from candidate generation
+
+- **Decision**: Indexing keeps the product indexes up to date on every change. Candidate generation only looks them up, when a matching run is requested. They share the index through a port with two sides: writing and lookup. Indexing owns tokenisation and token counts, and candidate generation reuses them.
+- **Discarded**: one candidate generation component that both indexes and looks up (it hides that indexing a product and matching are separate steps, with different triggers); indexing inside standardisation (standardisation translates one row and stores nothing).
+- **Why**: they are triggered, scaled and fail differently. A public product is indexed once and shared by every customer, while lookups run per customer and per private product. Private-side indexes stay per customer, so tenants remain isolated.
+
+## D-011 An EAN built from a REF gets the lowest trust level
+
+- **Decision**: when a product carries `EAN_FROM_REF`, its EAN gets a new trust level, "derived from REF", below inferred. It can support a suggestion but never creates a connection. A GTIN agreement takes the lower trust of its two sides, so this applies even on the private side.
+- **Discarded**: trusting the EAN as given (in the sample it is the REF's digits padded with zeros, and it can pass the check digit by chance, so it risks false connections); dropping it entirely (loses a useful hint for suggestions).
+- **Why**: the requirements say `EAN_FROM_REF` "indicates derivation, not independent confirmation". Precision of connections comes first, and the evidence stays visible for review.
+
+## D-012 Several connections per rival store, for equivalent offers only
+
+- **Decision**: a private product can have several connections in one rival store when the qualifying public products are equivalent offers of each other: they share a GTIN, have the same brand, no variant conflict, and titles at least as similar as a configured threshold. If they differ from each other, the ambiguity guard demotes all of them to suggestions. In a store that already has a connection, an equivalent offer of a connected product becomes a new connection, and other candidates there are ignored. Existing connections are never changed.
+- **Discarded**: at most one connection per rival store (loses the other sellers' prices on marketplaces, and the requirements set no such limit); several connections with no check (two different products sharing a wrong EAN would both be connected, and the sample has such cases, e.g. two different Buff neck warmers with one EAN in store 28349); skipping stores that already have a connection (a new seller would never be connected).
+- **Why**: on a price-intelligence platform, every seller's price for the same product is useful. The requirements ask for the corresponding products in each followed store and caps only suggestions. Checking that the offers are equivalent keeps precision when EANs are wrong.
+
+## D-013 The matching outcome is a value object; the aggregate is the private product's matches
+
+- **Decision**: the matching outcome is the result of one run, a value object built once and never changed. The aggregate is the private product's matches: every connection, pending suggestion and rejected pair of one private product, across runs and reviews. It records outcomes, carries out accept, reject and expire, and protects the rules that span runs. One version number per private product handles concurrent changes. The match registry is its repository.
+- **Discarded**: the matching outcome as the aggregate (it has no identity, is never loaded again and protects nothing over time, so rules spanning runs would leak into the use case or the repository); one aggregate per suggestion or per connection (the rules involve all matches of a private product in a store, so they could not be checked in one place); one aggregate per customer (too large, and unrelated products would block each other's writes).
+- **Why**: an aggregate is a consistency boundary around state that changes over time. One private product's matches are the smallest set that the rules involve, stay small, and partition by customer.

@@ -1,0 +1,62 @@
+# Data quality and sanitization
+
+Public products are observed data, not trusted data. Matching is only as reliable as its inputs, so every product is sanitized before it reaches the [matching strategy](matching-strategy.md).
+
+In DDD terms, sanitization is an **Anti-Corruption Layer** [3]. It translates raw crawler and import records into the Matching model's own language (validated identifiers with provenance, normalised brand, title and variant). Source quirks never leak into the matching rules, and adding a new source only means adding a new translation.
+
+## Risks
+
+These come from the requirements and from inspecting the sample data:
+
+- **Missing identifiers**: about 86% of public products have no usable GTIN.
+- **Invalid identifiers**: `EAN_INVALID` appears in about 55% of public products.
+- **Inferred or source-derived identifiers**: `EAN_DEDUCTED` (about 13%), `GOOGLE_EAN` and `SEARCH_BOX_EAN` may be wrong.
+- **EANs made from a REF**: some private products carry `EAN_FROM_REF`, and their EAN is the REF's digits padded with zeros (e.g. `00000025061000` from REF `25061000FY`). It is not a real barcode, but it can pass the check digit by chance.
+- **Scraped junk**: many public `MPN` values are HTML fragments, not part numbers.
+- **Seller-specific identifiers**: `Code` and `REF` are meaningful only within their store, brand or seller.
+- **Non-identity attributes**: `#crawl_date#`, `#score#`, price and stock must never count as identity evidence.
+- **Inconsistent text**: brand casing differs ("HARBINGER", "Patagonia"), and some public text has broken encoding ("v?tements").
+- **Variant mismatch**: private products carry the variant in SubTitle with an empty SubCode, while public products use SubCode.
+- **Repeated or overlapping keys**: the same concept can appear under several attribute keys.
+- **Stale products**: inactive public products (`Active` ≤ 0) can still be in the data.
+
+## Sanitization
+
+Raw product data is inconsistent across stores: the same brand is spelled differently, and identifiers can be invalid or inferred. Each product is first turned into clean, comparable features that keep track of where each value came from. The raw value is always kept.
+
+- **Streaming**: rows are read from the data source one at a time and never loaded whole (the sample public file alone is about 3.3 GB).
+- **Attribute classification**: each attribute key is classified as an identifier, descriptive or ignored. Unknown keys are ignored by default. The key-to-role mapping is configuration, so a new source key needs no code change.
+- **GTIN**: the barcode number. EAN-13, UPC-12 and GTIN-14 are all GTIN formats, issued by GS1, the standards body behind barcodes. Each value is validated with the GS1 check digit [1] and left-padded to 14 digits, so all formats compare equal. The GTIN value object throws on an invalid value. The Anti-Corruption Layer catches that and keeps the value only as diagnostic data. Nothing returns `null`.
+- **GTIN trust level**, by provenance. Identifiers found on the web are useful but noisy [2]. The key-to-trust mapping is configuration too.
+  - explicit: `EAN`, `UPC` (an alias of EAN)
+  - source-derived: `EAN_`, `GOOGLE_EAN`, `SEARCH_BOX_EAN`
+  - inferred: `EAN_DEDUCTED`
+  - derived from REF: any EAN of a product that also carries `EAN_FROM_REF`. The lowest level: it never creates a connection.
+  - `EAN_INVALID` is never used.
+  - `EAN-FROM-HTML` is ignored until it can be decoded (designed only).
+- **Brand**: lower-cased, accents and punctuation removed.
+- **Title**: normalised tokens from Title (stop words and units handled simply).
+- **Category tags**: `CategoryTags` split on its delimiter, each tag normalised like the brand.
+- **Variant**: normalised SubTitle (e.g. size). Private products carry the variant there; public products also have a SubCode.
+- **Active status**: carried into the domain as is. Excluding inactive products is a matching rule, not a sanitization one.
+- **Set-aside rows**: a row is set aside only when it cannot become a product: its identity is missing or invalid, or the row cannot be read (wrong number of fields, unreadable encoding). Bad content does not set a row aside: an invalid GTIN, a malformed attribute or a missing brand is dropped, and the product continues without it. Set-aside rows are counted by reason. In production they are also kept with their reason, so they can be inspected and replayed once the cause is fixed (designed only).
+
+## Scope for the time budget
+
+Implemented:
+
+- GTIN validation and trust levels
+- brand, title, category tag and variant normalisation
+- ignoring non-identity attributes
+
+Designed only:
+
+- repairing broken encoding (for now it only lowers title similarity)
+- detecting junk identifiers (e.g. an MPN that looks like HTML or a URL)
+- data-quality metrics per store (share of invalid GTINs, junk MPNs, missing brands), used to flag unreliable sources
+
+## References
+
+1. GS1 General Specifications, check digit calculation. GS1 is the global standards body that issues barcodes (GTIN/EAN/UPC).
+2. Primpeli, Peeters & Bizer, *The WDC Training Dataset and Gold Standard for Large-Scale Product Matching*, WWW 2019. Shows that product identifiers on the web are useful for matching but noisy.
+3. Evans, *Domain-Driven Design*, Addison-Wesley, 2003. Defines the Anti-Corruption Layer pattern.

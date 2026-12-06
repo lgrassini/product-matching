@@ -1,0 +1,91 @@
+# Glossary (ubiquitous language)
+
+Terms come from the requirements unless marked *(ours)*. Code uses these names.
+
+## Actors
+
+- **Customer**: owns a private catalogue and chooses the public stores to compare against.
+- **Reviewer**: a customer user or operator who accepts, rejects or ignores suggestions, and checks connections in match review.
+- **Matching service**: retrieves candidates, collects evidence, scores and classifies them as connections or suggestions.
+- **Crawler / import pipeline**: supplies and refreshes public product data.
+- **Downstream reporting**: consumes active connections and their history.
+
+## Stores and environments
+
+- **Store**: a source scope identified by `StoreID`, e.g. a customer website, competitor, marketplace or feed.
+- **Private environment**: the customer's catalogue. It is the trusted reference.
+- **Public environment**: products collected from monitored sources. Less trusted, may be stale or incomplete.
+- **Private product**: a product in the private environment.
+- **Public product**: a product in the public environment.
+- **Rival store**: a public store followed by a customer.
+
+## Product
+
+- **Product identity**: `(StoreID, Code, SubCode)`. It is unique within a store. The same physical product has different identities in different stores.
+- **Code**: the product's main identifier within a store. Its meaning is source-specific.
+- **SubCode**: distinguishes a variant, child product or offer. It is part of the identity even when empty.
+- **Variant**: a purchasable option such as size, colour, capacity or pack quantity. It is never collapsed into its parent without evidence.
+- **Parent product**: the product a variant belongs to (`#parent_code#`).
+- **Active**: lifecycle state. `1` means active; `0` or a negative value means not found or inactive.
+- **Set-aside row** *(ours)*: a raw row that cannot become a product (missing or invalid identity, unreadable row). It is skipped with a reason, and the run continues.
+
+## Product features used for matching
+
+- **Title / SubTitle**: the product name and its secondary text (often the variant, e.g. a size).
+- **CategoryTags**: delimited category labels.
+- **Attributes**: repeated key/value entries (`key=>value[|]…`). A key may be repeated, and one concept may appear under several keys.
+- **Brand**: `#brand#`. Strong corroborating evidence.
+
+## Identifiers
+
+- **Identifier**: an attribute that may indicate product identity: EAN, EAN_DEDUCTED, REF, MPN, ASIN. It is kept separate from descriptive, commercial and diagnostic attributes.
+- **EAN / GTIN**: the global trade item number. Strong evidence when valid, but still subject to variant and contradiction checks.
+- **Inferred EAN**: `EAN_DEDUCTED`. It is treated as an EAN, but its provenance is kept because it may be wrong.
+- **Source-derived EAN**: `GOOGLE_EAN`, `SEARCH_BOX_EAN`, `EAN_`. Promoted to EAN, provenance kept.
+- **Invalid EAN**: `EAN_INVALID`. Diagnostic only; never positive evidence.
+- **EAN derived from REF**: `EAN_FROM_REF` marks that a product's EAN was built from its REF. Derivation, not independent confirmation, so it never creates a connection.
+- **REF**: a seller or manufacturer reference. Meaningful only within a store, brand or seller scope.
+- **MPN**: Manufacturer Part Number. Strong only together with a compatible brand.
+- **ASIN**: an Amazon identifier. Meaningful only in an Amazon context.
+- **Normalized identifier**: `REF_NORMALIZED`, `MPN_NORMALIZED`. A comparison aid that never replaces the original.
+- **Seller-specific identifier**: an identifier whose meaning depends on the source that wrote it.
+
+## Matching
+
+- **Provenance**: which attribute key and source produced a piece of evidence. Always kept for audit.
+- **Evidence** *(ours)*: a single observed fact about a pair, e.g. "same EAN", "brand conflict", "title similarity 0.82".
+- **Pair evidence** *(ours)*: all the evidence collected for one pair, searchable by kind.
+- **Contradiction** *(ours)*: evidence that two products are different, e.g. a different EAN or brand, or an incompatible variant.
+- **Candidate** *(ours)*: a public product worth comparing to a private product.
+- **Candidate eligibility** *(ours)*: the domain rule that decides which public products may become candidates. Today: active products only.
+- **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
+- **Product index** *(ours)*: a lookup structure over standardised products, e.g. public products by GTIN, or by brand and title token, per store. It holds identities and features, never raw data, and can be rebuilt from the Catalogue.
+- **Indexing** *(ours)*: keeping the product indexes up to date as products are added, changed or become inactive. Indexing a product never starts a match.
+- **Matching method**: how a match was produced: manual, deterministic rule or automated decision.
+- **Reason**: a human-readable justification for a match.
+- **Policy version** *(ours)*: identifies the rules, thresholds and translator that produced a decision, so an old decision stays explainable after they change.
+- **Score** *(ours)*: how strongly the evidence supports a pair, from 0 to 1. It ranks suggestions and is compared with the minimum score.
+- **Scorer** *(ours)*: turns the evidence of a pair into a score.
+- **Trust level** *(ours)*: how far a GTIN can be trusted, based on its provenance, from highest to lowest: explicit, source-derived, inferred, derived from REF. The levels are ordered, so rules compare a GTIN's trust with a configured minimum.
+- **Confidence policy**: the configured, ordered rules that decide whether a pair becomes a connection automatically, a suggestion, or a non-match.
+- **Non-match** *(ours)*: a pair decision meaning the two products are not the same. A valid result, not an error. Not to be confused with a reviewer's reject.
+- **Equivalent offer** *(ours)*: a public product that is the same product as another one in the same store, e.g. sold by another seller on a marketplace: same GTIN, same brand, no variant conflict and near-identical titles. Equivalent offers can all be connected to the same private product.
+- **Ambiguity guard** *(ours)*: if several public products in the same rival store qualify as a connection and they are not equivalent offers of each other, all of them are demoted to suggestions.
+
+## Outcomes
+
+- **Match**: links two product identities. It never merges their records.
+- **Match identity**: `(PrivateStoreID, PrivateCode, PrivateSubCode, PublicStoreID, PublicCode, PublicSubCode)`.
+- **Connection**: a confirmed match. High precision, very few false positives. Created manually, by a deterministic rule, or by an automated decision that meets the confidence policy.
+- **Suggestion**: a plausible, unconfirmed match for review. It carries both identities, method, reason, source, timestamps and enough public data to review it.
+- **Suggestion limit**: the maximum number of suggestions per private product across the selected rival stores (normally 5–10).
+- **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason. A value object: built once, never changed.
+- **Private product's matches** *(ours)*: every connection, pending suggestion and rejected pair of one private product, across all runs and reviews. The aggregate that protects the rules on how matches change, saved through the match registry.
+- **Match registry** *(ours)*: the record of every connection and suggestion, with their reasons, and the rules that govern them. Saved through a repository.
+- **Match review** *(ours)*: reviewers accept or reject pending suggestions, and check connections: the audit sample and doubtful manual connections. Their decisions become labelled data.
+- **Quality monitoring** *(ours)*: watches matching quality per store, such as the precision of connections and the suggestion acceptance rate, and alerts an engineer when it drops.
+- **Accept**: a suggestion becomes a connection.
+- **Reject**: a suggestion is discarded by a reviewer.
+- **Expire**: a suggestion is invalidated because a source product changed.
+- **Missing connection**: a private product with no connection in a rival store. Automatic matching fills missing connections; next to an existing connection, it only adds equivalent offers.
+- **Manual connection** *(ours)*: a connection created by a person. Automatic matching never changes or removes it.

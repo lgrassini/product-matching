@@ -1,0 +1,18 @@
+# Sample data (the public file is about 3.3 GB) and private reference material
+/data/
+/docs/tmp/
+
+# Local AI assistant instructions and working notes
+/CLAUDE.md
+/.claude/
+
+# Dependencies and tool caches
+/vendor/
+/.phpunit.cache/
+/.phpstan.cache/
+/.deptrac.cache
+
+# Local settings
+.DS_Store
+.idea/
+.vscode/

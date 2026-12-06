@@ -1,0 +1,18 @@
+# Roadmap
+
+How the prototype is built. Each module is one branch and one pull request, built test by test (red, green, refactor). Modules go from the inside out: the domain first, the adapters last. Component numbers refer to the [design](design.md).
+
+Modules not done when the time budget ends are what we would implement next.
+
+- [ ] **0. Setup**: Composer, PHPUnit, PHPStan at max level, Deptrac with the layer rules, and GitHub Actions running all three. A small fixture of real rows from the sample files.
+- [ ] **1. Product model** (component 2, domain part): product identity, GTIN with its trust level, brand, title tokens, variant, category tags, and the private and public product types. Value objects throw on invalid input.
+- [ ] **2. Pairwise comparison** (component 5): one comparator per evidence kind (GTIN, brand, title, variant, category) and the pair evidence collection.
+- [ ] **3. Confidence policy** (component 6): the scorer, the ordered rules, the ambiguity guard with the equivalent offers specification, the connections and suggestions collections, and the matching outcome.
+- [ ] **4. Indexing and candidate generation** (components 3 and 4): the two sides of the product index port, the in-memory index, passes A and B, the K limit, the frequent-token cutoff and candidate eligibility. A test proves the candidate set stays bounded.
+- [ ] **5. Match a private product** (application): the use case with in-memory adapters. It keeps existing connections and, in a store that has one, only adds equivalent offers. It reports "no candidates" apart from "all non-matches".
+- [ ] **6. Ingestion and standardisation adapters** (components 1 and 2): the CSV reader, the `Attributes` parser, the key mapping, the translator and set-aside rows.
+- [ ] **7. Command line**: `bin/match` on the private and public files given as arguments, streaming the public file once. An optional list of rival stores (e.g. `--rival-stores=1,2,3`), defaulting to every public store in the input. An acceptance test on the fixture, then a run on the sample with measurements (time, memory, candidates per product).
+- [ ] **8. Documentation**: README (setup, execution, known limitations, what comes next) and a shorter design document.
+- [ ] **9. Private product's matches** (component 7, if time allows): the aggregate that records a matching outcome and carries out accept, reject and expire, with their rules.
+
+Designed only, not on this roadmap: persistence of the match registry, match review, quality monitoring and incremental re-matching. See the design for why.
