@@ -25,10 +25,17 @@ final class BrandTest extends TestCase
     {
         yield 'upper case' => ['ADIDAS', 'adidas'];
         yield 'accent' => ['Bollé', 'bolle'];
-        yield 'macron' => ['Tā Energy', 'ta energy'];
-        yield 'hyphen' => ['On-Running', 'on running'];
-        yield 'upper case with a space' => ['ON RUNNING', 'on running'];
-        yield 'hyphen before a digit' => ['Inov-8', 'inov 8'];
-        yield 'spaces around (made up)' => ['  Inov 8 ', 'inov 8'];
+        yield 'macron' => ['Tā Energy', 'taenergy'];
+        yield 'hyphen' => ['On-Running', 'onrunning'];
+        yield 'upper case with a space' => ['ON RUNNING', 'onrunning'];
+        yield 'hyphen before a digit' => ['Inov-8', 'inov8'];
+        yield 'spaces around (made up)' => ['  Inov 8 ', 'inov8'];
+        yield 'apostrophe' => ["Levi's", 'levis'];
+        yield 'apostrophe and registered sign' => ["Levi's®", 'levis'];
+        yield 'space inside, written as one word elsewhere' => ['Rip Curl', 'ripcurl'];
+        yield 'hyphen inside a word' => ['Therm-ic', 'thermic'];
+        yield 'dotted initials' => ['C.A.M.P.', 'camp'];
+        yield 'ampersand' => ['Only & Sons', 'onlysons'];
+        yield 'the word "and" (casing made up)' => ['Only and Sons', 'onlysons'];
     }
 }

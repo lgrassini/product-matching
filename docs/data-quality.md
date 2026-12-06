@@ -18,6 +18,7 @@ These come from the requirements and from inspecting the sample data:
 - **Seller-specific identifiers**: `Code` and `REF` are meaningful only within their store, brand or seller.
 - **Non-identity attributes**: `#crawl_date#`, `#score#`, price and stock must never count as identity evidence.
 - **Inconsistent text**: brand casing differs ("HARBINGER", "Patagonia"), and some public text has broken encoding ("v?tements").
+- **Sub-brands**: public products often carry a sub-brand of a private brand, e.g. `adidas performance` or `Hoka` for `Hoka One One` (about 90,000 public products in the sample). Different companies can share a first word (`Brooks` and `Brooks Brothers`), so normalising cannot merge them. The brand comparison must not treat a sub-brand as a conflict (designed in the pairwise comparison).
 - **Variant mismatch**: private products carry the variant in SubTitle with an empty SubCode, while public products use SubCode.
 - **Repeated or overlapping keys**: the same concept can appear under several attribute keys.
 - **Stale products**: inactive public products (`Active` ≤ 0) can still be in the data.
