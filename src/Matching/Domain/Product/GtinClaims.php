@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Matching\Domain\Product;
+
+/**
+ * The GTIN claims of one product: one claim per GTIN, the most trusted one.
+ * On equal trust, the first claim is kept. Claims keep the order in which their GTIN first appeared.
+ *
+ * @implements \IteratorAggregate<int, GtinClaim>
+ */
+final readonly class GtinClaims implements \IteratorAggregate
+{
+    /** @var list<GtinClaim> */
+    private array $claims;
+
+    public function __construct(GtinClaim ...$claims)
+    {
+        $byGtin = [];
+        foreach ($claims as $claim) {
+            $kept = $byGtin[$claim->gtin->value] ?? null;
+            if ($kept === null || !$kept->trustLevel->isAtLeast($claim->trustLevel)) {
+                $byGtin[$claim->gtin->value] = $claim;
+            }
+        }
+
+        $this->claims = array_values($byGtin);
+    }
+
+    public function getIterator(): \Iterator
+    {
+        return new \ArrayIterator($this->claims);
+    }
+}
