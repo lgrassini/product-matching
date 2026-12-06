@@ -52,4 +52,27 @@ final class GtinTest extends TestCase
         yield 'fewer than 8 significant digits' => ['0000000805759'];
         yield 'more than 14 digits (made up)' => ['037602674019160'];
     }
+
+    #[DataProvider('restrictedOrNot')]
+    public function testItKnowsWhetherItIsARestrictedCirculationNumber(string $value, bool $restricted): void
+    {
+        self::assertSame($restricted, (new Gtin($value))->isRestrictedCirculationNumber());
+    }
+
+    /**
+     * Real values from the sample data.
+     *
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function restrictedOrNot(): iterable
+    {
+        yield 'EAN-13 starting with 2, private' => ['02050002999176', true];
+        yield 'EAN-13 starting with 2, public' => ['02000000008455', true];
+        yield 'UPC-12 starting with 2' => ['00200114260790', true];
+        yield 'UPC-12 starting with 4' => ['00402080430027', true];
+        yield 'EAN-8 starting with 2' => ['00000025061000', true];
+        yield 'EAN-13' => ['03760267401916', false];
+        yield 'EAN-13 book (ISBN)' => ['09782758541936', false];
+        yield 'EAN-8' => ['00000073160731', false];
+    }
 }
