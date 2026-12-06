@@ -12,6 +12,8 @@ These come from the requirements and from inspecting the sample data:
 - **Invalid identifiers**: `EAN_INVALID` appears in about 55% of public products.
 - **Inferred or source-derived identifiers**: `EAN_DEDUCTED` (about 13%), `GOOGLE_EAN` and `SEARCH_BOX_EAN` may be wrong.
 - **EANs made from a REF**: some private products carry `EAN_FROM_REF`, and their EAN is the REF's digits padded with zeros (e.g. `00000025061000` from REF `25061000FY`). It is not a real barcode, but it can pass the check digit by chance.
+- **Placeholder GTINs**: 51 public products carry `00000000000000` under the explicit `EAN` key, and some values have only a few significant digits (e.g. `0000000805759`). They pass the check digit.
+- **Restricted circulation numbers**: GS1 reserves some ranges for internal codes, e.g. in-store labels (EAN-13 starting with 2). They are valid, but not globally unique: two stores can give the same number to different products. The sample has 115 private and about 1,970 public explicit EANs in these ranges.
 - **Scraped junk**: many public `MPN` values are HTML fragments, not part numbers.
 - **Seller-specific identifiers**: `Code` and `REF` are meaningful only within their store, brand or seller.
 - **Non-identity attributes**: `#crawl_date#`, `#score#`, price and stock must never count as identity evidence.
@@ -26,7 +28,7 @@ Raw product data is inconsistent across stores: the same brand is spelled differ
 
 - **Streaming**: rows are read from the data source one at a time and never loaded whole (the sample public file alone is about 3.3 GB).
 - **Attribute classification**: each attribute key is classified as an identifier, descriptive or ignored. Unknown keys are ignored by default. The key-to-role mapping is configuration, so a new source key needs no code change.
-- **GTIN**: the barcode number. EAN-13, UPC-12 and GTIN-14 are all GTIN formats, issued by GS1, the standards body behind barcodes. Each value is validated with the GS1 check digit [1] and left-padded to 14 digits, so all formats compare equal. The GTIN value object throws on an invalid value. The Anti-Corruption Layer catches that and keeps the value only as diagnostic data. Nothing returns `null`.
+- **GTIN**: the barcode number. EAN-8, UPC-12, EAN-13 and GTIN-14 are all GTIN formats, issued by GS1, the standards body behind barcodes. Each value is validated with the GS1 check digit [1] and left-padded to 14 digits, so all formats compare equal. A value is also invalid when it is not digits only, has more than 14 digits, or has fewer than 8 significant digits (leading zeros do not count), which rejects placeholders such as all zeros. A restricted circulation number is valid, but never counts as GTIN evidence (D-014). The GTIN value object throws on an invalid value. The Anti-Corruption Layer catches that and keeps the value only as diagnostic data. Nothing returns `null`.
 - **GTIN trust level**, by provenance. Identifiers found on the web are useful but noisy [2]. The key-to-trust mapping is configuration too.
   - explicit: `EAN`, `UPC` (an alias of EAN)
   - source-derived: `EAN_`, `GOOGLE_EAN`, `SEARCH_BOX_EAN`

@@ -15,3 +15,4 @@ How I used AI (Claude Code) in this project. I reviewed and edited everything it
 - Drafting the decision log.
 - Reviewing the documents for design issues and inconsistencies, and applying corrections based on my personal review guidelines.
 - Generating the test fixtures: finding real rows for each edge case in the sample data files and extracting them unchanged.
+- Profiling GTIN edge cases in the sample data (malformed values, placeholders, restricted circulation numbers) to choose the test cases.
