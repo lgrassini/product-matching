@@ -1,0 +1,23 @@
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Domain
+      collectors:
+        - type: directory
+          value: src/Matching/Domain/.*
+    - name: Application
+      collectors:
+        - type: directory
+          value: src/Matching/Application/.*
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: src/Matching/Infrastructure/.*
+  ruleset:
+    Domain: ~
+    Application:
+      - Domain
+    Infrastructure:
+      - Application
+      - Domain

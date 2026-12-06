@@ -26,6 +26,7 @@
     },
     "scripts": {
         "test": "phpunit",
-        "analyse": "phpstan analyse --no-progress"
+        "analyse": "phpstan analyse --no-progress",
+        "deptrac": "deptrac analyse --no-progress"
     }
 }
