@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace ProductMatching\Matching\Domain\Product;
 
 /**
- * A brand in normalised form, so its spellings compare equal ("On-Running" and "ON RUNNING").
+ * A brand in normalised form, so its spellings compare equal: only letters and digits are kept,
+ * and "&" or the word "and" is dropped ("Levi's" and "levis", "Only & Sons" and "Only and Sons").
  */
 final readonly class Brand
 {
+    private const string AND = 'and';
+
     public string $value;
 
     public function __construct(string $spelling)
@@ -27,9 +30,9 @@ final readonly class Brand
         // Remove the accents left alone by the split (Unicode non-spacing marks).
         $withoutAccents = preg_replace('/\p{Mn}+/u', '', $decomposed) ?? '';
 
-        // Turn every run of characters that are neither letters nor digits into one space.
-        $words = preg_replace('/[^\p{L}\p{N}]+/u', ' ', $withoutAccents) ?? '';
+        // Split into words wherever there are characters that are neither letters nor digits (spaces, "'", "-", "&", "."…).
+        $words = preg_split('/[^\p{L}\p{N}]+/u', $withoutAccents, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return trim($words);
+        return implode('', array_filter($words, static fn (string $word): bool => $word !== self::AND));
     }
 }
