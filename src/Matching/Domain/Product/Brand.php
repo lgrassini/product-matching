@@ -16,28 +16,12 @@ final readonly class Brand
 
     public function __construct(string $spelling)
     {
-        $value = self::normalise($spelling);
+        $words = array_filter(NormalisedWords::of($spelling), static fn (string $word): bool => $word !== self::AND);
+        $value = implode('', $words);
         if ($value === '') {
             throw InvalidBrand::noLettersOrDigits($spelling);
         }
 
         $this->value = $value;
-    }
-
-    private static function normalise(string $spelling): string
-    {
-        // Split each accented letter into the letter and its accent ("é" becomes "e" + "´").
-        $decomposed = \Normalizer::normalize(mb_strtolower($spelling), \Normalizer::FORM_D);
-        if (!is_string($decomposed)) {
-            return '';
-        }
-
-        // Remove the accents left alone by the split (Unicode non-spacing marks).
-        $withoutAccents = preg_replace('/\p{Mn}+/u', '', $decomposed) ?? '';
-
-        // Split into words wherever there are characters that are neither letters nor digits (spaces, "'", "-", "&", "."…).
-        $words = preg_split('/[^\p{L}\p{N}]+/u', $withoutAccents, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-
-        return implode('', array_filter($words, static fn (string $word): bool => $word !== self::AND));
     }
 }
