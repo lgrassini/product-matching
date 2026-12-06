@@ -14,3 +14,4 @@ How I used AI (Claude Code) in this project. I reviewed and edited everything it
 - Drafting the design document: architecture, domain model, data model, trade-offs, scaling.
 - Drafting the decision log.
 - Reviewing the documents for design issues and inconsistencies, and applying corrections based on my personal review guidelines.
+- Generating the test fixtures: finding real rows for each edge case in the sample data files and extracting them unchanged.
