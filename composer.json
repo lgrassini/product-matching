@@ -1,0 +1,31 @@
+{
+    "name": "lisandro/product-matching",
+    "description": "Product matching between a private catalogue and public rival stores.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "ProductMatching\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ProductMatching\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "require-dev": {
+        "deptrac/deptrac": "^4.7",
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^13.5"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress"
+    }
+}
