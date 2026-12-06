@@ -40,6 +40,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 
 - **Identifier**: an attribute that may indicate product identity: EAN, EAN_DEDUCTED, REF, MPN, ASIN. It is kept separate from descriptive, commercial and diagnostic attributes.
 - **EAN / GTIN**: the global trade item number. Strong evidence when valid, but still subject to variant and contradiction checks.
+- **GTIN claim** *(ours)*: a GTIN as one attribute of a product states it, with its provenance (the attribute key) and its trust level. A product can have several.
 - **Inferred EAN**: `EAN_DEDUCTED`. It is treated as an EAN, but its provenance is kept because it may be wrong.
 - **Source-derived EAN**: `GOOGLE_EAN`, `SEARCH_BOX_EAN`, `EAN_`. Promoted to EAN, provenance kept.
 - **Invalid EAN**: `EAN_INVALID`. Diagnostic only; never positive evidence.
