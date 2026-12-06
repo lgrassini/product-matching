@@ -38,7 +38,7 @@ Raw product data is inconsistent across stores: the same brand is spelled differ
   - `EAN_INVALID` is never used.
   - `EAN-FROM-HTML` is ignored until it can be decoded (designed only).
 - **Brand**: lower-cased, with accents, spaces and punctuation removed, and "&" or the word "and" dropped, so `Levi's`, `On-Running` and `Only & Sons` equal their other spellings (`levis`, `ON RUNNING`, `Only and Sons`). A brand with no letters or digits (e.g. `-`) is invalid, and the product has no brand.
-- **Title**: normalised tokens from Title (stop words and units handled simply).
+- **Title**: the distinct words of Title, lower-cased and without accents, split on anything that is not a letter or digit. A size such as `700X32C` stays one word. There is no stop-word list: very frequent words are skipped when looking for candidates (the frequent-token cutoff).
 - **Category tags**: `CategoryTags` split on its delimiter, each tag normalised like the brand.
 - **Variant**: normalised SubTitle (e.g. size). Private products carry the variant there; public products also have a SubCode.
 - **Active status**: carried into the domain as is. Excluding inactive products is a matching rule, not a sanitization one.
