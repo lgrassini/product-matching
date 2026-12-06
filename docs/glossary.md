@@ -35,6 +35,8 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **CategoryTags**: delimited category labels.
 - **Attributes**: repeated key/value entries (`key=>value[|]…`). A key may be repeated, and one concept may appear under several keys.
 - **Brand**: `#brand#`. Strong corroborating evidence.
+- **Alias** *(ours)*: a source spelling mapped to the model's value, e.g. "Taille unique" and "One Size" to one size, or "Hoka" to "Hoka One One".
+- **Vocabulary** *(ours)*: the aliases for variants and brands that standardisation uses. Global for public data, with overrides per customer. A configuration file in the prototype.
 
 ## Identifiers
 

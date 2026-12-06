@@ -16,3 +16,7 @@ How I used AI (Claude Code) in this project. I reviewed and edited everything it
 - Reviewing the documents for design issues and inconsistencies, and applying corrections based on my personal review guidelines.
 - Generating the test fixtures: finding real rows for each edge case in the sample data files and extracting them unchanged.
 - Profiling GTIN and brand edge cases in the sample data (malformed values, placeholders, restricted circulation numbers, brand spellings, sub-brands) to choose the test cases.
+
+## Where I overruled the AI
+
+- The AI proposed hard-coding the spellings of one size ("One Size", "Unique", "Taille unique") in the `Variant` value object. I rejected it: it ties the domain to French and English, and every new language would mean editing domain code. Words now go through an alias table in the Anti-Corruption Layer, and a full Vocabulary component is designed for production ([D-015](decisions.md)).
