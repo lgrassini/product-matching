@@ -4,7 +4,7 @@ How the prototype is built. Each module is one branch and one pull request, buil
 
 Modules not done when the time budget ends are what we would implement next.
 
-- [ ] **0. Setup**: Composer, PHPUnit, PHPStan at max level, Deptrac with the layer rules, and GitHub Actions running all three. A small fixture of real rows from the sample files.
+- [x] **0. Setup**: Composer, PHPUnit, PHPStan at max level, Deptrac with the layer rules, and GitHub Actions running all three. A small fixture of real rows from the sample files.
 - [ ] **1. Product model** (component 2, domain part): product identity, GTIN with its trust level, brand, title tokens, variant, category tags, and the private and public product types. Value objects throw on invalid input.
 - [ ] **2. Pairwise comparison** (component 5): one comparator per evidence kind (GTIN, brand, title, variant, category) and the pair evidence collection.
 - [ ] **3. Confidence policy** (component 6): the scorer, the ordered rules, the ambiguity guard with the equivalent offers specification, the connections and suggestions collections, and the matching outcome.
