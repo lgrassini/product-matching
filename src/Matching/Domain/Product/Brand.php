@@ -16,7 +16,12 @@ final readonly class Brand
 
     public function __construct(string $spelling)
     {
-        $this->value = self::normalise($spelling);
+        $value = self::normalise($spelling);
+        if ($value === '') {
+            throw InvalidBrand::noLettersOrDigits($spelling);
+        }
+
+        $this->value = $value;
     }
 
     private static function normalise(string $spelling): string

@@ -37,7 +37,7 @@ Raw product data is inconsistent across stores: the same brand is spelled differ
   - derived from REF: any EAN of a product that also carries `EAN_FROM_REF`. The lowest level: it never creates a connection.
   - `EAN_INVALID` is never used.
   - `EAN-FROM-HTML` is ignored until it can be decoded (designed only).
-- **Brand**: lower-cased, with accents, spaces and punctuation removed, and "&" or the word "and" dropped, so `Levi's`, `On-Running` and `Only & Sons` equal their other spellings (`levis`, `ON RUNNING`, `Only and Sons`).
+- **Brand**: lower-cased, with accents, spaces and punctuation removed, and "&" or the word "and" dropped, so `Levi's`, `On-Running` and `Only & Sons` equal their other spellings (`levis`, `ON RUNNING`, `Only and Sons`). A brand with no letters or digits (e.g. `-`) is invalid, and the product has no brand.
 - **Title**: normalised tokens from Title (stop words and units handled simply).
 - **Category tags**: `CategoryTags` split on its delimiter, each tag normalised like the brand.
 - **Variant**: normalised SubTitle (e.g. size). Private products carry the variant there; public products also have a SubCode.
