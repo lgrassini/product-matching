@@ -61,6 +61,39 @@ final class VariantComparatorTest extends TestCase
         yield 'a size in thirds against a distant whole size' => ['391/3', '47'];
     }
 
+    #[DataProvider('variantsThatCannotBeCompared')]
+    public function testVariantsThatCannotBeComparedAreUnknown(?string $privateVariant, ?string $publicVariant): void
+    {
+        $private = ProductBuilder::aProduct();
+        $public = ProductBuilder::aProduct();
+        if ($privateVariant !== null) {
+            $private = $private->withVariant($privateVariant);
+        }
+        if ($publicVariant !== null) {
+            $public = $public->withVariant($publicVariant);
+        }
+
+        $evidence = (new VariantComparator())->compare($private->buildPrivate(), $public->buildPublic());
+
+        self::assertSame(Agreement::Unknown, $evidence->agreement);
+    }
+
+    /**
+     * Unknown is never a conflict: a missing variant, words with no known alias, or sizes in different systems.
+     * SubTitles from the sample data.
+     *
+     * @return iterable<string, array{?string, ?string}>
+     */
+    public static function variantsThatCannotBeCompared(): iterable
+    {
+        yield 'no variant on the public side' => ['47', null];
+        yield 'no variant on the private side' => [null, '47'];
+        yield 'no variant on either side' => [null, null];
+        yield 'two spellings of one size, waiting for the alias table' => ['T.U', 'Taille unique'];
+        yield 'a US size against an EU size' => ['8,5 US', '42'];
+        yield 'a number against a letter size' => ['47', 'XL'];
+    }
+
     #[DataProvider('differentLetterSizes')]
     public function testTwoDifferentLetterSizesConflict(string $privateVariant, string $publicVariant): void
     {

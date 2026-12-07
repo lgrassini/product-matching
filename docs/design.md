@@ -213,4 +213,5 @@ The Review context, persistence, events, incremental re-matching, and scale and 
 Ideas beyond this design:
 
 - A learned scorer, trained on reviewer decisions.
+- A configurable size equivalence table (US and UK to EU), per brand and product type, because conversions differ by brand (adidas rounds to thirds, others to halves) and by product (shoes, trouser waists). With it, `8,5 US` and `42` agree or conflict instead of staying unknown.
 - Text and image embeddings, with approximate nearest-neighbour search, to find candidates for products with poor titles and no GTIN.
