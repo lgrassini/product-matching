@@ -18,4 +18,18 @@ final readonly class CategoryTags
     {
         $this->tokens = array_values(array_unique(NormalisedWords::of($categoryTags)));
     }
+
+    /**
+     * Token Jaccard (D-016): the words both share over the words in either, from 0 to 1.
+     * No words on either side share nothing, so they are 0.
+     */
+    public function overlapWith(self $other): float
+    {
+        $allWords = count(array_unique([...$this->tokens, ...$other->tokens]));
+        if ($allWords === 0) {
+            return 0.0;
+        }
+
+        return count(array_intersect($this->tokens, $other->tokens)) / $allWords;
+    }
 }

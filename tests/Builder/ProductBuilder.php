@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Builder;
 
 use ProductMatching\Matching\Domain\Product\Brand;
+use ProductMatching\Matching\Domain\Product\CategoryTags;
 use ProductMatching\Matching\Domain\Product\Gtin;
 use ProductMatching\Matching\Domain\Product\GtinClaim;
 use ProductMatching\Matching\Domain\Product\GtinClaims;
@@ -29,12 +30,13 @@ final readonly class ProductBuilder
         private ?Brand $brand,
         private TitleTokens $titleTokens,
         private ?Variant $variant,
+        private CategoryTags $categoryTags,
     ) {
     }
 
     public static function aProduct(): self
     {
-        return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'), new TitleTokens(''), null);
+        return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'), new TitleTokens(''), null, new CategoryTags(''));
     }
 
     public function withGtin(string $gtin, TrustLevel $trustLevel = TrustLevel::Explicit, string $provenance = 'EAN'): self
@@ -45,27 +47,40 @@ final readonly class ProductBuilder
             $this->brand,
             $this->titleTokens,
             $this->variant,
+            $this->categoryTags,
         );
     }
 
     public function withBrand(string $brand): self
     {
-        return new self($this->identity, $this->gtinClaims, new Brand($brand), $this->titleTokens, $this->variant);
+        return new self($this->identity, $this->gtinClaims, new Brand($brand), $this->titleTokens, $this->variant, $this->categoryTags);
     }
 
     public function withoutBrand(): self
     {
-        return new self($this->identity, $this->gtinClaims, null, $this->titleTokens, $this->variant);
+        return new self($this->identity, $this->gtinClaims, null, $this->titleTokens, $this->variant, $this->categoryTags);
     }
 
     public function withTitle(string $title): self
     {
-        return new self($this->identity, $this->gtinClaims, $this->brand, new TitleTokens($title), $this->variant);
+        return new self($this->identity, $this->gtinClaims, $this->brand, new TitleTokens($title), $this->variant, $this->categoryTags);
+    }
+
+    public function withCategoryTags(string $categoryTags): self
+    {
+        return new self(
+            $this->identity,
+            $this->gtinClaims,
+            $this->brand,
+            $this->titleTokens,
+            $this->variant,
+            new CategoryTags($categoryTags),
+        );
     }
 
     public function withVariant(string $variant): self
     {
-        return new self($this->identity, $this->gtinClaims, $this->brand, $this->titleTokens, new Variant($variant));
+        return new self($this->identity, $this->gtinClaims, $this->brand, $this->titleTokens, new Variant($variant), $this->categoryTags);
     }
 
     public function buildPrivate(): PrivateProduct
@@ -76,6 +91,7 @@ final readonly class ProductBuilder
             $this->brand,
             $this->titleTokens,
             $this->variant,
+            $this->categoryTags,
         );
     }
 
@@ -87,6 +103,7 @@ final readonly class ProductBuilder
             $this->brand,
             $this->titleTokens,
             $this->variant,
+            $this->categoryTags,
         );
     }
 }

@@ -15,6 +15,7 @@ final readonly class PublicProduct
         public ?Brand $brand,
         public TitleTokens $titleTokens,
         public ?Variant $variant,
+        public CategoryTags $categoryTags,
     ) {
     }
 }
