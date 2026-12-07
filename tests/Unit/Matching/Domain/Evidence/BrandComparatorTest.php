@@ -46,4 +46,28 @@ final class BrandComparatorTest extends TestCase
 
         self::assertSame(Agreement::Conflict, $evidence->agreement);
     }
+
+    #[DataProvider('subBrands')]
+    public function testASubBrandIsUnknownNotAConflict(string $privateBrand, string $publicBrand): void
+    {
+        $private = ProductBuilder::aProduct()->withBrand($privateBrand)->buildPrivate();
+        $public = ProductBuilder::aProduct()->withBrand($publicBrand)->buildPublic();
+
+        $evidence = (new BrandComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Unknown, $evidence->agreement);
+    }
+
+    /**
+     * Private and public brands from the sample data, the sub-brand on either side.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function subBrands(): iterable
+    {
+        yield 'shorter public brand (12,577 public Hoka)' => ['HOKA ONE ONE', 'Hoka'];
+        yield 'public sub-brand (21,625 public adidas Performance)' => ['ADIDAS', 'adidas Performance'];
+        yield 'one-word public brand (4,769 public ON)' => ['ON RUNNING', 'ON'];
+        yield 'public sub-brand (4,140 public Brooks Running)' => ['BROOKS', 'Brooks Running'];
+    }
 }
