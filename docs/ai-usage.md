@@ -16,9 +16,10 @@ How I used AI (Claude Code) in this project. I reviewed and edited everything it
 - Reviewing the documents for design issues and inconsistencies, and applying corrections based on my personal review guidelines.
 - Generating the test fixtures: finding real rows for each edge case in the sample data files and extracting them unchanged.
 - Profiling GTIN and brand edge cases in the sample data (malformed values, placeholders, restricted circulation numbers, brand spellings, sub-brands) to choose the test cases.
-- Guarding each step with project skills, a hook and automated checks, so the AI follows the same review rules every time:
-  - a TDD skill: one test at a time (red, green, refactor), real sample values, a test must be seen failing for the right reason, and the three checks run on every green step;
-  - a module review skill: before each pull request, the module's whole diff is checked against my review points (value objects throw, first-class collections own the rules, domain exceptions for broken rules, invariants, SOLID, patterns only where they fit, complexity and concurrency, staying narrow), plus docs against code, glossary terms and code style;
+- Guarding every step with my own skills, a hook and automated checks, so the AI follows the same rules every time instead of depending on the prompt. I keep improving the skills from real review feedback and from what goes wrong, and reuse them across projects:
+  - `design-review`, a personal skill: the design lessons from past code reviews turned into checks (value objects throw, first-class collections own the rules, broken rules throw domain exceptions, aggregates protect invariants on every path, SOLID, patterns only where they fit, complexity and concurrency each covered by a test);
+  - `tdd-step`, for this project: one test at a time (red, green, refactor), real sample values, a test must be seen failing for the right reason, and the three checks run on every green step. Some ideas come from the `test-driven-development` skill in obra/superpowers (MIT);
+  - `module-review`, for this project: before each pull request it applies `design-review` to the module's whole diff, then checks that the module stays narrow, the docs match the code and the glossary has every new term;
   - a hook that, whenever a decision is recorded, makes the AI check it against the requirements (precision, scale, tenant isolation, failure, identifiers) and report any weakening before I accept it;
   - PHPUnit, PHPStan at max level and Deptrac for the layer rules, run locally at each step and in CI.
 
