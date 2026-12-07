@@ -38,6 +38,8 @@ final class VariantTest extends TestCase
         yield 'a letter size range keeps its slash (public)' => ['XS/S', 'xs/s'];
         yield 'a medium to large range (public)' => ['M/L', 'm/l'];
         yield 'a large to extra large range (public)' => ['L/XL', 'l/xl'];
+        yield 'a letter size range written with a dash (19 public products)' => ['M-L', 'm/l'];
+        yield 'a small to medium range written with a dash (13 public products)' => ['S-M', 's/m'];
         yield 'number and unit' => ['37 mm', '37mm'];
         yield 'scraped separators around' => ['| . | TU |', 'tu'];
     }
