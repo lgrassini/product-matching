@@ -33,4 +33,17 @@ final class BrandComparatorTest extends TestCase
         yield 'case (Merrell MOAB 3 GTX, store 28349)' => ['MERRELL', 'Merrell'];
         yield 'accent (386 public products write Bollé)' => ['BOLLE', 'Bollé'];
     }
+
+    /**
+     * Harbinger gloves in the private catalogue against a Merrell shoe in store 28349.
+     */
+    public function testADifferentBrandConflicts(): void
+    {
+        $private = ProductBuilder::aProduct()->withBrand('HARBINGER')->buildPrivate();
+        $public = ProductBuilder::aProduct()->withBrand('Merrell')->buildPublic();
+
+        $evidence = (new BrandComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Conflict, $evidence->agreement);
+    }
 }
