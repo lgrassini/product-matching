@@ -28,10 +28,15 @@ final readonly class Variant
 
         // Drop every character that is not a letter or a digit, except "." and "-" between two digits,
         // and "/" between two letters or digits (the fraction "2/3", the size range "XS/S").
-        $this->value = preg_replace(
+        $value = preg_replace(
             '/(?:(?<!\d)[.-]|[.-](?!\d)|(?<![\p{L}\p{N}])\/|\/(?![\p{L}\p{N}])|[^\p{L}\p{N}.\/-])+/u',
             '',
             $value,
         ) ?? '';
+        if ($value === '') {
+            throw InvalidVariant::noLettersOrDigits($spelling);
+        }
+
+        $this->value = $value;
     }
 }
