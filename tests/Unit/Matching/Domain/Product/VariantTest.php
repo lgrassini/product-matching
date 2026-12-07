@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Product;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Product\InvalidVariant;
 use ProductMatching\Matching\Domain\Product\Variant;
 
 final class VariantTest extends TestCase
@@ -39,5 +40,27 @@ final class VariantTest extends TestCase
         yield 'a large to extra large range (public)' => ['L/XL', 'l/xl'];
         yield 'number and unit' => ['37 mm', '37mm'];
         yield 'scraped separators around' => ['| . | TU |', 'tu'];
+    }
+
+    #[DataProvider('spellingsOfNothing')]
+    public function testAVariantWithNoLettersOrDigitsIsRejected(string $spelling): void
+    {
+        $this->expectException(InvalidVariant::class);
+
+        new Variant($spelling);
+    }
+
+    /**
+     * An empty SubTitle means the product has no variant; it is never a variant.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function spellingsOfNothing(): iterable
+    {
+        yield 'a dash (23 public products)' => ['-'];
+        yield 'scraped separators (5 public products)' => ['| | |'];
+        yield 'scraped separators and a point (1 public product)' => ['| | . |'];
+        yield 'empty (made up)' => [''];
+        yield 'spaces (made up)' => ['   '];
     }
 }
