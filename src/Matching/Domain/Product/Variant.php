@@ -29,12 +29,12 @@ final readonly class Variant
     }
 
     /**
-     * A size written as a number, whole or decimal ("47", "41.5").
+     * A size written as a number: whole, decimal or with a fraction joined to it ("47", "41.5", "391/3" for 39⅓).
      */
     public function isNumber(): bool
     {
-        // Digits, optionally followed by a point and more digits, and nothing else.
-        return preg_match('/^\d+(?:\.\d+)?$/D', $this->value) === 1;
+        // Digits, optionally followed by either a point and more digits, or a one-digit fraction ("1/3"), and nothing else.
+        return preg_match('/^\d+(?:\.\d+|\d\/\d)?$/D', $this->value) === 1;
     }
 
     /**
