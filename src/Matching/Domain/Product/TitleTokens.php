@@ -16,4 +16,18 @@ final readonly class TitleTokens
     {
         $this->tokens = array_values(array_unique(NormalisedWords::of($title)));
     }
+
+    /**
+     * Token Jaccard (D-016): the words both titles share over the words in either, from 0 to 1.
+     * Two titles with no words share nothing, so they are 0.
+     */
+    public function similarityTo(self $other): float
+    {
+        $allWords = count(array_unique([...$this->tokens, ...$other->tokens]));
+        if ($allWords === 0) {
+            return 0.0;
+        }
+
+        return count(array_intersect($this->tokens, $other->tokens)) / $allWords;
+    }
 }
