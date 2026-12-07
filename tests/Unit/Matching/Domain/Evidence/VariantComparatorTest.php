@@ -143,5 +143,8 @@ final class VariantComparatorTest extends TestCase
         yield 'overlapping ranges' => ['M/L', 'L/XL', Agreement::Unknown];
         yield 'a size inside the range' => ['L/XL', 'XL', Agreement::Unknown];
         yield 'a size and a leg length, not a range' => ['XL/S', 'M', Agreement::Unknown];
+        yield 'a size written with a digit (683 private 3XL)' => ['3XL', 'XL', Agreement::Conflict];
+        yield 'one size, with a digit or with x\'s' => ['2XL', 'XXL', Agreement::Unknown];
+        yield 'a size inside a range written with a digit (27 public XXL/3XL)' => ['3XL', 'XXL/3XL', Agreement::Unknown];
     }
 }
