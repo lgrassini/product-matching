@@ -28,6 +28,17 @@ final readonly class GtinClaims implements \IteratorAggregate
         $this->claims = array_values($byGtin);
     }
 
+    /**
+     * The claims whose GTIN is globally unique: restricted circulation numbers are left out (D-014).
+     */
+    public function withoutRestrictedCirculationNumbers(): self
+    {
+        return new self(...array_values(array_filter(
+            $this->claims,
+            static fn (GtinClaim $claim): bool => !$claim->gtin->isRestrictedCirculationNumber(),
+        )));
+    }
+
     public function isEmpty(): bool
     {
         return $this->claims === [];

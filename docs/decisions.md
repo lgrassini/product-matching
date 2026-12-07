@@ -84,7 +84,7 @@ Key design decisions, with the alternatives we discarded. New decisions are adde
 
 ## D-014 A restricted circulation number is never GTIN evidence
 
-- **Decision**: a GTIN in a range GS1 reserves for internal use (e.g. EAN-13 starting with 2) is valid, but the GTIN knows it is not globally unique. An agreement on such a GTIN is not GTIN evidence, so it never creates a connection. The pair can still become a suggestion through brand and title.
+- **Decision**: a GTIN in a range GS1 reserves for internal use (e.g. EAN-13 starting with 2) is valid, but the GTIN knows it is not globally unique. An agreement on such a GTIN is not GTIN evidence, so it never creates a connection. Two different numbers are not a conflict either: the GTIN comparison ignores them, so a product with only such a number has unknown GTIN evidence. The pair can still become a suggestion through brand and title.
 - **Discarded**: treating it like any GTIN (two stores can give the same in-store number to different products, so it risks false connections); rejecting it as invalid (it is a valid GTIN, and 115 private products would lose their EAN); a lower trust level (trust describes where a GTIN came from, not the number itself, and even the lowest level supports a suggestion on GTIN alone).
 - **Why**: precision of connections comes first. The rule is fixed by GS1 and read from the prefix alone, with no external lookup. The sample has such numbers on both sides, e.g. `02000000008455` for a pair of pedals in store 28843.
 
