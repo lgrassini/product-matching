@@ -78,5 +78,6 @@ final class BrandComparatorTest extends TestCase
         yield 'public sub-brand (21,625 public adidas Performance)' => ['ADIDAS', 'adidas Performance'];
         yield 'one-word public brand (4,769 public ON)' => ['ON RUNNING', 'ON'];
         yield 'public sub-brand (4,140 public Brooks Running)' => ['BROOKS', 'Brooks Running'];
+        yield 'another company sharing the first word, unknown on purpose (1 public Brooks Brothers)' => ['BROOKS', 'Brooks Brothers'];
     }
 }
