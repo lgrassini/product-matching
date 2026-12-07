@@ -8,7 +8,7 @@ use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
- * Compares the normalised brands of a pair. The same brand agrees.
+ * Compares the normalised brands of a pair. The same brand agrees; a different brand conflicts.
  */
 final readonly class BrandComparator
 {
@@ -18,6 +18,6 @@ final readonly class BrandComparator
             return BrandEvidence::agree();
         }
 
-        return BrandEvidence::unknown();
+        return BrandEvidence::conflict();
     }
 }
