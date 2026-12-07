@@ -14,14 +14,39 @@ final readonly class Brand
 
     public string $value;
 
+    /** @var list<string> */
+    private array $words;
+
     public function __construct(string $spelling)
     {
-        $words = array_filter(NormalisedWords::of($spelling), static fn (string $word): bool => $word !== self::AND);
+        $words = array_values(array_filter(
+            NormalisedWords::of($spelling),
+            static fn (string $word): bool => $word !== self::AND,
+        ));
         $value = implode('', $words);
         if ($value === '') {
             throw InvalidBrand::noLettersOrDigits($spelling);
         }
 
+        $this->words = $words;
         $this->value = $value;
+    }
+
+    /**
+     * True when the other brand is this brand's first words, joined, followed by more words:
+     * "adidas Performance" is a sub-brand of "adidas", and "Rip Curl Australia" of "RIPCURL".
+     * Whole words only, so "Only" is not a sub-brand of "On".
+     */
+    public function isSubBrandOf(self $other): bool
+    {
+        $leadingWords = '';
+        foreach (array_slice($this->words, 0, -1) as $word) {
+            $leadingWords .= $word;
+            if ($leadingWords === $other->value) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

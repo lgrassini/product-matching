@@ -19,6 +19,11 @@ final readonly class BrandEvidence
         return new self(Agreement::Agree);
     }
 
+    public static function unknown(): self
+    {
+        return new self(Agreement::Unknown);
+    }
+
     public static function conflict(): self
     {
         return new self(Agreement::Conflict);

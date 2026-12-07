@@ -34,17 +34,26 @@ final class BrandComparatorTest extends TestCase
         yield 'accent (386 public products write Bollé)' => ['BOLLE', 'Bollé'];
     }
 
-    /**
-     * Harbinger gloves in the private catalogue against a Merrell shoe in store 28349.
-     */
-    public function testADifferentBrandConflicts(): void
+    #[DataProvider('differentBrands')]
+    public function testADifferentBrandConflicts(string $privateBrand, string $publicBrand): void
     {
-        $private = ProductBuilder::aProduct()->withBrand('HARBINGER')->buildPrivate();
-        $public = ProductBuilder::aProduct()->withBrand('Merrell')->buildPublic();
+        $private = ProductBuilder::aProduct()->withBrand($privateBrand)->buildPrivate();
+        $public = ProductBuilder::aProduct()->withBrand($publicBrand)->buildPublic();
 
         $evidence = (new BrandComparator())->compare($private, $public);
 
         self::assertSame(Agreement::Conflict, $evidence->agreement);
+    }
+
+    /**
+     * Private and public brands from the sample data.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function differentBrands(): iterable
+    {
+        yield 'nothing in common (Harbinger gloves, Merrell shoe in store 28349)' => ['HARBINGER', 'Merrell'];
+        yield 'one brand spelled at the start of the other, but not as a whole word' => ['ONLY', 'ON'];
     }
 
     #[DataProvider('subBrands')]
