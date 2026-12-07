@@ -5,24 +5,24 @@ declare(strict_types=1);
 namespace ProductMatching\Matching\Domain\Evidence;
 
 /**
- * All the evidence collected for one pair, searchable by kind.
+ * All the evidence collected for one pair, searchable by kind. Exactly one piece of evidence per kind.
  */
 final readonly class PairEvidence
 {
-    /** @var list<Evidence> */
-    private array $evidence;
+    /** @var array<class-string<Evidence>, Evidence> */
+    private array $evidenceByKind;
 
     public function __construct(Evidence ...$evidence)
     {
-        $kinds = [];
+        $evidenceByKind = [];
         foreach ($evidence as $piece) {
-            if (isset($kinds[$piece::class])) {
+            if (isset($evidenceByKind[$piece::class])) {
                 throw InvalidPairEvidence::duplicateKind($piece::class);
             }
-            $kinds[$piece::class] = true;
+            $evidenceByKind[$piece::class] = $piece;
         }
 
-        $this->evidence = array_values($evidence);
+        $this->evidenceByKind = $evidenceByKind;
     }
 
     /**
@@ -32,12 +32,11 @@ final readonly class PairEvidence
      */
     public function get(string $kind): Evidence
     {
-        foreach ($this->evidence as $evidence) {
-            if ($evidence instanceof $kind) {
-                return $evidence;
-            }
+        $evidence = $this->evidenceByKind[$kind] ?? null;
+        if (!$evidence instanceof $kind) {
+            throw InvalidPairEvidence::missingKind($kind);
         }
 
-        throw InvalidPairEvidence::missingKind($kind);
+        return $evidence;
     }
 }
