@@ -34,4 +34,26 @@ final class VariantComparatorTest extends TestCase
         yield 'decimal comma against point' => ['42,5', '42.5'];
         yield 'one size, spaced against dotted letters' => ['T U', 'T.U'];
     }
+
+    #[DataProvider('differentNumbers')]
+    public function testTwoDifferentNumbersConflict(string $privateVariant, string $publicVariant): void
+    {
+        $private = ProductBuilder::aProduct()->withVariant($privateVariant)->buildPrivate();
+        $public = ProductBuilder::aProduct()->withVariant($publicVariant)->buildPublic();
+
+        $evidence = (new VariantComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Conflict, $evidence->agreement);
+    }
+
+    /**
+     * Merrell MOAB 3 GTX: size 47 in the private catalogue, the other sizes sharing its inferred EAN in store 28349.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function differentNumbers(): iterable
+    {
+        yield 'whole against decimal size' => ['47', '41.5'];
+        yield 'close decimal size' => ['47', '46.5'];
+    }
 }
