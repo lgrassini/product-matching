@@ -8,7 +8,8 @@ use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
- * Compares the normalised variants of a pair. The same variant agrees.
+ * Compares the normalised variants of a pair. The same variant agrees; two different numbers conflict.
+ * Without a variant on either side, the evidence is unknown.
  */
 final readonly class VariantComparator
 {
@@ -22,6 +23,10 @@ final readonly class VariantComparator
 
         if ($privateVariant->value === $publicVariant->value) {
             return VariantEvidence::agree();
+        }
+
+        if ($privateVariant->isNumber() && $publicVariant->isNumber()) {
+            return VariantEvidence::conflict();
         }
 
         return VariantEvidence::unknown();

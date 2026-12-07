@@ -27,6 +27,15 @@ final readonly class Variant
         $this->value = $value;
     }
 
+    /**
+     * A size written as a number, whole or decimal ("47", "41.5").
+     */
+    public function isNumber(): bool
+    {
+        // Digits, optionally followed by a point and more digits, and nothing else.
+        return preg_match('/^\d+(?:\.\d+)?$/D', $this->value) === 1;
+    }
+
     private static function decimalCommaToPoint(string $value): string
     {
         // A comma between two digits is a decimal point ("42,5" becomes "42.5").

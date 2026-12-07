@@ -19,6 +19,11 @@ final readonly class VariantEvidence
         return new self(Agreement::Agree);
     }
 
+    public static function conflict(): self
+    {
+        return new self(Agreement::Conflict);
+    }
+
     public static function unknown(): self
     {
         return new self(Agreement::Unknown);
