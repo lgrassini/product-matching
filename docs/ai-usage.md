@@ -20,3 +20,4 @@ How I used AI (Claude Code) in this project. I reviewed and edited everything it
 ## Where I overruled the AI
 
 - The AI proposed hard-coding the spellings of one size ("One Size", "Unique", "Taille unique") in the `Variant` value object. I rejected it: it ties the domain to French and English, and every new language would mean editing domain code. Words now go through an alias table in the Anti-Corruption Layer, and a full Vocabulary component is designed for production ([D-015](decisions.md)).
+- The AI wrote the `Variant` normalisation as four regular expressions in a row inside the constructor, and judged extracting them a nice-to-have. I asked for each step to become a named private method, so the constructor reads as the rule itself (lower-case, decimal comma, fractions, ranges, separators) and each step can be reviewed on its own.
