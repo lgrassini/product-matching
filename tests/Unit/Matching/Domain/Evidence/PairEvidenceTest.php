@@ -35,4 +35,11 @@ final class PairEvidenceTest extends TestCase
 
         $pairEvidence->get(TitleEvidence::class);
     }
+
+    public function testTwoPiecesOfEvidenceOfTheSameKindAreRejected(): void
+    {
+        $this->expectException(InvalidPairEvidence::class);
+
+        new PairEvidence(GtinEvidence::agree(TrustLevel::Explicit), GtinEvidence::conflict());
+    }
 }
