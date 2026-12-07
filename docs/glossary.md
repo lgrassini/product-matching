@@ -60,6 +60,8 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Provenance**: which attribute key and source produced a piece of evidence. Always kept for audit.
 - **Evidence** *(ours)*: a single observed fact about a pair, e.g. "same EAN", "brand conflict", "title similarity 0.82".
 - **Pair evidence** *(ours)*: all the evidence collected for one pair, searchable by kind.
+- **Agreement** *(ours)*: what one piece of evidence says about a pair: agree, conflict or unknown. Unknown means the values cannot be compared (missing on one side, or two words with no known alias); it is never a conflict. A conflict is a contradiction.
+- **Comparator** *(ours)*: compares one evidence kind of a pair (GTIN, brand, variant, title, category) and produces its evidence. One comparator per kind, so a new kind is a new comparator.
 - **Contradiction** *(ours)*: evidence that two products are different, e.g. a different EAN or brand, or an incompatible variant.
 - **Candidate** *(ours)*: a public product worth comparing to a private product.
 - **Candidate eligibility** *(ours)*: the domain rule that decides which public products may become candidates. Today: active products only.
