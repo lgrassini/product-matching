@@ -12,5 +12,8 @@ final readonly class Score
     public function __construct(
         public float $value,
     ) {
+        if ($value < 0.0 || $value > 1.0) {
+            throw InvalidScore::outOfRange($value);
+        }
     }
 }
