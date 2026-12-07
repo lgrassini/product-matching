@@ -14,6 +14,14 @@ final readonly class PairEvidence
 
     public function __construct(Evidence ...$evidence)
     {
+        $kinds = [];
+        foreach ($evidence as $piece) {
+            if (isset($kinds[$piece::class])) {
+                throw InvalidPairEvidence::duplicateKind($piece::class);
+            }
+            $kinds[$piece::class] = true;
+        }
+
         $this->evidence = array_values($evidence);
     }
 
