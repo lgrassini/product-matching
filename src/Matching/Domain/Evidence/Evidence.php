@@ -9,4 +9,8 @@ namespace ProductMatching\Matching\Domain\Evidence;
  */
 interface Evidence
 {
+    /**
+     * How much this evidence supports the pair being the same product, from 0 to 1. Null when unknown.
+     */
+    public function support(): ?float;
 }

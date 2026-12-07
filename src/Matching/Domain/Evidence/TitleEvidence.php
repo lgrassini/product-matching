@@ -13,4 +13,9 @@ final readonly class TitleEvidence implements Evidence
         public float $similarity,
     ) {
     }
+
+    public function support(): float
+    {
+        return $this->similarity;
+    }
 }

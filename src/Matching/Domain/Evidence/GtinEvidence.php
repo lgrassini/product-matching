@@ -31,4 +31,9 @@ final readonly class GtinEvidence implements Evidence
     {
         return new self(Agreement::Unknown, null);
     }
+
+    public function support(): ?float
+    {
+        return $this->agreement->support();
+    }
 }

@@ -28,4 +28,9 @@ final readonly class VariantEvidence implements Evidence
     {
         return new self(Agreement::Unknown);
     }
+
+    public function support(): ?float
+    {
+        return $this->agreement->support();
+    }
 }
