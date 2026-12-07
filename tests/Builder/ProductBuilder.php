@@ -24,7 +24,7 @@ final readonly class ProductBuilder
     private function __construct(
         private ProductIdentity $identity,
         private array $gtinClaims,
-        private Brand $brand,
+        private ?Brand $brand,
     ) {
     }
 
@@ -45,6 +45,11 @@ final readonly class ProductBuilder
     public function withBrand(string $brand): self
     {
         return new self($this->identity, $this->gtinClaims, new Brand($brand));
+    }
+
+    public function withoutBrand(): self
+    {
+        return new self($this->identity, $this->gtinClaims, null);
     }
 
     public function buildPrivate(): PrivateProduct
