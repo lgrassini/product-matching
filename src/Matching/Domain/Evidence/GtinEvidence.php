@@ -9,7 +9,7 @@ use ProductMatching\Matching\Domain\Product\TrustLevel;
 /**
  * What the GTINs of a pair say. Only an agreement has a trust level: the lower trust of the two claims.
  */
-final readonly class GtinEvidence
+final readonly class GtinEvidence implements Evidence
 {
     private function __construct(
         public Agreement $agreement,

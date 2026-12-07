@@ -7,7 +7,7 @@ namespace ProductMatching\Matching\Domain\Evidence;
 /**
  * What the brands of a pair say.
  */
-final readonly class BrandEvidence
+final readonly class BrandEvidence implements Evidence
 {
     private function __construct(
         public Agreement $agreement,

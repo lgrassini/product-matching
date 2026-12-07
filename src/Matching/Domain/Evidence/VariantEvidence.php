@@ -7,7 +7,7 @@ namespace ProductMatching\Matching\Domain\Evidence;
 /**
  * What the variants of a pair say.
  */
-final readonly class VariantEvidence
+final readonly class VariantEvidence implements Evidence
 {
     private function __construct(
         public Agreement $agreement,
