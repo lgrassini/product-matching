@@ -75,4 +75,25 @@ final class GtinComparatorTest extends TestCase
 
         self::assertSame(Agreement::Unknown, $evidence->agreement);
     }
+
+    /**
+     * A private short carries the in-store number 00000020036232 (an EAN-8 starting with 2).
+     * The public product with the same number is made up: no such number appears on both sides of the sample.
+     */
+    public function testASharedRestrictedCirculationNumberIsNotAnAgreement(): void
+    {
+        $inStoreNumber = new Gtin('00000020036232');
+        $private = new PrivateProduct(
+            new ProductIdentity('77210', '19819b99', ''),
+            new GtinClaims(new GtinClaim($inStoreNumber, TrustLevel::Explicit, 'EAN')),
+        );
+        $public = new PublicProduct(
+            new ProductIdentity('28843', 'made-up', ''),
+            new GtinClaims(new GtinClaim($inStoreNumber, TrustLevel::Explicit, 'EAN')),
+        );
+
+        $evidence = (new GtinComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Unknown, $evidence->agreement);
+    }
 }
