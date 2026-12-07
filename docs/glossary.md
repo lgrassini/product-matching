@@ -38,7 +38,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Brand**: `#brand#`. Strong corroborating evidence.
 - **Sub-brand** *(ours)*: a brand written as another brand's words followed by more words, e.g. "adidas Performance" for "adidas", or "Hoka One One" and "Hoka". Compared with that brand, it is unknown, not a conflict, and not an agreement either: different companies can share a first word ("Brooks" and "Brooks Brothers").
 - **Alias** *(ours)*: a source spelling mapped to the model's value, e.g. "Taille unique" and "One Size" to one size, or "Hoka" to "Hoka One One".
-- **Vocabulary** *(ours)*: the aliases for variants, brands and product-type words across languages that standardisation uses. Global for public data, with overrides per customer. A configuration file in the prototype.
+- **Vocabulary** *(ours)*: the aliases for variants, brands and product-type words across languages that standardisation uses, scoped by language. Global for public data, with overrides per customer. A configuration file in the prototype.
 
 ## Identifiers
 
