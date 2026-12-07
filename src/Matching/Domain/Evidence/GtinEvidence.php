@@ -22,6 +22,11 @@ final readonly class GtinEvidence
         return new self(Agreement::Agree, $trustLevel);
     }
 
+    public static function conflict(): self
+    {
+        return new self(Agreement::Conflict, null);
+    }
+
     public static function unknown(): self
     {
         return new self(Agreement::Unknown, null);

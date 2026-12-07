@@ -9,7 +9,8 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
 
 /**
- * Compares the GTINs of a pair. A shared GTIN agrees, with the lower trust of the two claims.
+ * Compares the GTINs of a pair. A shared GTIN agrees, with the lower trust of the two claims;
+ * GTINs with nothing in common conflict.
  */
 final readonly class GtinComparator
 {
@@ -23,7 +24,7 @@ final readonly class GtinComparator
             }
         }
 
-        return GtinEvidence::unknown();
+        return GtinEvidence::conflict();
     }
 
     private static function lowerOf(TrustLevel $one, TrustLevel $other): TrustLevel
