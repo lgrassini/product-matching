@@ -16,4 +16,9 @@ final readonly class Score
             throw InvalidScore::outOfRange($value);
         }
     }
+
+    public function isAtLeast(self $minimum): bool
+    {
+        return $this->value >= $minimum->value;
+    }
 }
