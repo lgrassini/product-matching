@@ -29,9 +29,9 @@ Without them, a lookup could degenerate into comparing against a whole store.
 Each piece of evidence is agree / conflict / unknown, and keeps its provenance:
 
 - GTIN: agree or conflict, with its trust level. An agreement takes the lower trust of the two GTINs; private GTINs are usually explicit, so it is usually the public one.
-- brand: agree or conflict
+- brand: agree or conflict. A sub-brand (`Hoka` and `Hoka One One`) is not a conflict.
 - title similarity: token Jaccard, which is simple and explainable
-- variant: compatible or conflicting
+- variant: agree, conflict or unknown. A conflict needs two clearly comparable values that differ: two numbers (`47` and `41.5`) or two letter sizes (`M` and `XL`). No variant on one side, or two words with no known alias, is unknown, never a conflict.
 - category overlap: token Jaccard over the normalised `CategoryTags`. It only adjusts the score; no rule creates a connection from it, because category labels differ between stores.
 
 Each evidence kind has its own comparator, so a new kind is a new class.

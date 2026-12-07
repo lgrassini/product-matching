@@ -15,3 +15,15 @@ How I used AI (Claude Code) in this project. I reviewed and edited everything it
 - Drafting the decision log.
 - Reviewing the documents for design issues and inconsistencies, and applying corrections based on my personal review guidelines.
 - Generating the test fixtures: finding real rows for each edge case in the sample data files and extracting them unchanged.
+- Profiling GTIN and brand edge cases in the sample data (malformed values, placeholders, restricted circulation numbers, brand spellings, sub-brands) to choose the test cases.
+- Guarding every step with my own skills, a hook and automated checks, so the AI follows the same rules every time instead of depending on the prompt. I keep improving the skills from real review feedback and from what goes wrong, and reuse them across projects:
+  - `design-review`, a personal skill: the design lessons from past code reviews turned into checks (value objects throw, first-class collections own the rules, broken rules throw domain exceptions, aggregates protect invariants on every path, SOLID, patterns only where they fit, complexity and concurrency each covered by a test);
+  - `tdd-step`, for this project: one test at a time (red, green, refactor), real sample values, a test must be seen failing for the right reason, and the three checks run on every green step. Some ideas come from the `test-driven-development` skill in obra/superpowers (MIT);
+  - `module-review`, for this project: before each pull request it applies `design-review` to the module's whole diff, then checks that the module stays narrow, the docs match the code and the glossary has every new term;
+  - a hook that, whenever a decision is recorded, makes the AI check it against the requirements (precision, scale, tenant isolation, failure, identifiers) and report any weakening before I accept it;
+  - PHPUnit, PHPStan at max level and Deptrac for the layer rules, run locally at each step and in CI.
+
+## Where I overruled the AI
+
+- The AI proposed hard-coding the spellings of one size ("One Size", "Unique", "Taille unique") in the `Variant` value object. I rejected it: it ties the domain to French and English, and every new language would mean editing domain code. Words now go through an alias table in the Anti-Corruption Layer, and a full Vocabulary component is designed for production ([D-015](decisions.md)).
+- The AI wrote the `Variant` normalisation as four regular expressions in a row inside the constructor, and judged extracting them a nice-to-have. I asked for each step to become a named private method, so the constructor reads as the rule itself (lower-case, decimal comma, fractions, ranges, separators) and each step can be reviewed on its own.

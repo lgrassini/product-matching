@@ -32,18 +32,23 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 ## Product features used for matching
 
 - **Title / SubTitle**: the product name and its secondary text (often the variant, e.g. a size).
+- **Title tokens** *(ours)*: the distinct normalised words of a title, compared with token Jaccard ([D-016](decisions.md)).
 - **CategoryTags**: delimited category labels.
 - **Attributes**: repeated key/value entries (`key=>value[|]…`). A key may be repeated, and one concept may appear under several keys.
 - **Brand**: `#brand#`. Strong corroborating evidence.
+- **Alias** *(ours)*: a source spelling mapped to the model's value, e.g. "Taille unique" and "One Size" to one size, or "Hoka" to "Hoka One One".
+- **Vocabulary** *(ours)*: the aliases for variants and brands that standardisation uses. Global for public data, with overrides per customer. A configuration file in the prototype.
 
 ## Identifiers
 
 - **Identifier**: an attribute that may indicate product identity: EAN, EAN_DEDUCTED, REF, MPN, ASIN. It is kept separate from descriptive, commercial and diagnostic attributes.
 - **EAN / GTIN**: the global trade item number. Strong evidence when valid, but still subject to variant and contradiction checks.
+- **GTIN claim** *(ours)*: a GTIN as one attribute of a product states it, with its provenance (the attribute key) and its trust level. A product can have several.
 - **Inferred EAN**: `EAN_DEDUCTED`. It is treated as an EAN, but its provenance is kept because it may be wrong.
 - **Source-derived EAN**: `GOOGLE_EAN`, `SEARCH_BOX_EAN`, `EAN_`. Promoted to EAN, provenance kept.
 - **Invalid EAN**: `EAN_INVALID`. Diagnostic only; never positive evidence.
 - **EAN derived from REF**: `EAN_FROM_REF` marks that a product's EAN was built from its REF. Derivation, not independent confirmation, so it never creates a connection.
+- **Restricted circulation number**: a GTIN in a range GS1 reserves for internal use, such as in-store labels: EAN-13 starting with 2, 02 or 04 (which includes UPC-12 starting with 2 or 4), and EAN-8 starting with 2 (an EAN-8 starting with 0 has too few significant digits and is rejected as malformed). Valid, but not globally unique, so it is never evidence that two products are the same.
 - **REF**: a seller or manufacturer reference. Meaningful only within a store, brand or seller scope.
 - **MPN**: Manufacturer Part Number. Strong only together with a compatible brand.
 - **ASIN**: an Amazon identifier. Meaningful only in an Amazon context.

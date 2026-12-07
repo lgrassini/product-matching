@@ -16,10 +16,10 @@ Domain terms are defined in the [glossary](glossary.md).
 The workflow follows the classic record-linkage pipeline (references in the [matching strategy](matching-strategy.md)).
 
 1. **Ingestion** (coded, minimal): readers stream raw records into private and public products, identified by `(StoreID, Code, SubCode)`. Raw values are kept.
-2. **Standardisation** (coded): the translator parses `Attributes` into typed evidence with provenance, validates GTINs, and normalises brand, title and variant. A record it cannot translate is set aside with a reason.
+2. **Standardisation** (coded): the translator parses `Attributes` into typed evidence with provenance, validates GTINs, and normalises brand, title and variant. Words in variants and brands are translated through the alias table (component 11). A record it cannot translate is set aside with a reason.
 3. **Indexing** (coded, in memory): keeps the product indexes up to date with each clean product. Active public products are indexed per store, by GTIN and by brand + title tokens; inactive ones are removed. It owns tokenisation and token counts, so lookups follow the same rules. A public product is indexed once and shared by every customer. A private-side index by GTIN and brand, kept per customer, serves the reverse lookup (designed only). Indexing a product never starts a match.
 4. **Candidate generation** (coded): looks up the product indexes to find the few public products worth comparing with one private product, by GTIN and by brand + title tokens, in the customer's rival stores. In a store that already has a connection, only equivalent offers of a connected product are kept. Brand + REF/MPN is designed only.
-5. **Pairwise comparison** (coded): produces agree / conflict / unknown evidence for each candidate pair: GTIN, brand, title similarity, variant and category overlap. Category overlap only adjusts the score.
+5. **Pairwise comparison** (coded): produces agree / conflict / unknown evidence for each candidate pair: GTIN, brand, title similarity, variant and category overlap. Category overlap only adjusts the score. A variant or brand that cannot be compared, e.g. two words with no known alias, is unknown, never a conflict.
 6. **Confidence policy** (coded): decides connection, suggestion or non-match. The ambiguity guard keeps several connections in one store only when they are equivalent offers (e.g. marketplace sellers) and demotes the rest, and suggestions are ranked and capped.
 7. **Match registry** (rules coded, repository designed only): holds every connection and suggestion, keyed by the match identity, with method, reason, evidence and timestamps. It enforces their rules: a pending suggestion can be accepted, rejected or expired, and automatic matching never changes existing connections; in a store that already has one, it only adds equivalent offers. These rules span many runs and reviews, so they live in one aggregate per private product, **the private product's matches**, which the registry saves and loads as its repository.
    - **When a connection stops being active:** an automatic connection becomes inactive when its public product becomes inactive or its GTIN now conflicts. A manual connection is never deactivated automatically; it is sent to match review instead.
@@ -35,6 +35,12 @@ The workflow follows the classic record-linkage pipeline (references in the [mat
     - **Public product becomes inactive:** expire its suggestions, deactivate its automatic connections and send its manual ones to match review. Match those private products again.
     - **New policy version:** a backfill matches again every private product with a missing connection.
     - **Private product becomes inactive:** its suggestions expire and it is not matched. What happens to its connections is an open question (README).
+11. **Vocabulary** (designed only; a configuration file in the prototype): the aliases that standardisation uses to translate words into the model's values, for variants ("Einheitsgröße", "Talla única" and "One Size" all mean one size) and brands ("Hoka" for "Hoka One One"). See [D-015](decisions.md).
+    - **Scope:** a global table for public data, shared by every customer, and overrides per customer for private catalogues.
+    - **Versioned:** the vocabulary version is part of the policy version, so an old decision stays explainable.
+    - **Filled automatically:** two stores that list the same explicit GTIN with different spellings propose an alias. An LLM can also normalise each distinct spelling once, offline (the sample has about 72,000 distinct public SubTitles for 1.7 million rows). Match review approves the proposals.
+    - **Monitored:** quality monitoring tracks the share of unknown variants and brands per store and language, which shows where aliases are missing.
+    - **In the prototype:** a configuration file read by the translator, with the spellings seen in the sample.
 
 The prototype codes components 1 to 6 for one private product, runnable from a CLI on the sample CSVs. The public file is streamed, not loaded ([D-008](decisions.md)). Then, if time allows, the suggestion transitions of component 7. What triggers them (review, re-matching) stays designed only.
 
@@ -42,6 +48,7 @@ The prototype codes components 1 to 6 for one private product, runnable from a C
 
 - **Catalogue** (upstream, out of scope): crawling and importing private and public products.
 - **Matching** (core domain, implemented): turns products into connections and suggestions.
+- **Vocabulary** (supporting, designed only): aliases for variants and brands, shared by every customer, with overrides per customer. Matching reads it through the Anti-Corruption Layer.
 - **Review** (designed only): match review, the reviewer queues and the UI that accept or reject suggestions and check connections. The transitions themselves are rules of the suggestion, in Matching.
 - **Reporting** (downstream, out of scope): consumes active connections.
 
@@ -149,7 +156,7 @@ Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a sa
 
 - **Precision over recall.** Any doubt becomes a suggestion, not a connection: an inferred GTIN without brand and title support, a GTIN derived from a REF, a GTIN conflict, or two qualifying products in one store that are not equivalent offers.
 - **Rules over machine learning.** There are no labels, the time budget is short, and every decision must carry a reason. Learned weights come later, from reviewer decisions.
-- **Simple similarity.** Token Jaccard instead of embeddings: explainable and cheap, but weaker on poor titles.
+- **Simple similarity.** Token Jaccard instead of TF-IDF weights or embeddings: explainable, cheap and reproducible, but every word weighs the same and it is weaker on poor titles ([D-016](decisions.md)).
 - **In-memory indexes in the prototype.** The public file is streamed once, and only products whose GTIN or brand appears in the private catalogue are kept ([D-008](decisions.md)). Memory grows with the number of candidates, and production needs real indexes (see below). Each run sanitizes the public file again. Production does it once, at ingestion (see below).
 - **Unknown attributes are ignored.** This avoids treating noise as identity evidence, at the cost of missing some useful source-specific keys.
 
