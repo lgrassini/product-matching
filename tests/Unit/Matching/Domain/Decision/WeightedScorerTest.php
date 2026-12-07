@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Decision\WeightedScorer;
+use ProductMatching\Matching\Domain\Evidence\BrandEvidence;
+use ProductMatching\Matching\Domain\Evidence\CategoryEvidence;
+use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
+use ProductMatching\Matching\Domain\Evidence\PairEvidence;
+use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
+use ProductMatching\Matching\Domain\Product\TrustLevel;
+
+final class WeightedScorerTest extends TestCase
+{
+    #[DataProvider('pairs')]
+    public function testTheScoreIsTheWeightedAverageOfTheKnownEvidence(PairEvidence $pairEvidence, float $score): void
+    {
+        // Made-up weights, injected as configuration.
+        $scorer = new WeightedScorer([
+            GtinEvidence::class => 4.0,
+            BrandEvidence::class => 2.0,
+            TitleEvidence::class => 3.0,
+            CategoryEvidence::class => 1.0,
+        ]);
+
+        self::assertEqualsWithDelta($score, $scorer->score($pairEvidence)->value, 0.0001);
+    }
+
+    /**
+     * @return iterable<string, array{PairEvidence, float}>
+     */
+    public static function pairs(): iterable
+    {
+        // (4 × 1 + 2 × 1 + 3 × 0.5 + 1 × 0) / (4 + 2 + 3 + 1) = 7.5 / 10
+        yield 'every kind known' => [
+            new PairEvidence(
+                GtinEvidence::agree(TrustLevel::Explicit),
+                BrandEvidence::agree(),
+                new TitleEvidence(0.5),
+                new CategoryEvidence(0.0),
+            ),
+            0.75,
+        ];
+        // The unknown GTIN is left out: (2 × 1 + 3 × 0.5 + 1 × 0) / (2 + 3 + 1) = 3.5 / 6
+        yield 'an unknown GTIN neither helps nor hurts' => [
+            new PairEvidence(
+                GtinEvidence::unknown(),
+                BrandEvidence::agree(),
+                new TitleEvidence(0.5),
+                new CategoryEvidence(0.0),
+            ),
+            0.5833,
+        ];
+    }
+}
