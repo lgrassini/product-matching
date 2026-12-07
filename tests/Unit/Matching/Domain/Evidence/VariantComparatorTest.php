@@ -48,6 +48,7 @@ final class VariantComparatorTest extends TestCase
 
     /**
      * Merrell MOAB 3 GTX: size 47 in the private catalogue, the other sizes sharing its inferred EAN in store 28349.
+     * Sizes in thirds (3,817 private products, mostly adidas and Hoka): adidas Terrex Skychaser AX5 in sizes 391/3 and 402/3.
      *
      * @return iterable<string, array{string, string}>
      */
@@ -55,6 +56,9 @@ final class VariantComparatorTest extends TestCase
     {
         yield 'whole against decimal size' => ['47', '41.5'];
         yield 'close decimal size' => ['47', '46.5'];
+        yield 'two sizes in thirds' => ['391/3', '402/3'];
+        yield 'a size in thirds against the next whole size' => ['391/3', '40'];
+        yield 'a size in thirds against a distant whole size' => ['391/3', '47'];
     }
 
     #[DataProvider('differentLetterSizes')]
