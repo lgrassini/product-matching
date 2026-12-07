@@ -7,6 +7,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Evidence;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Evidence\BrandEvidence;
 use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
+use ProductMatching\Matching\Domain\Evidence\InvalidPairEvidence;
 use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
@@ -24,5 +25,14 @@ final class PairEvidenceTest extends TestCase
         self::assertSame($gtin, $pairEvidence->get(GtinEvidence::class));
         self::assertSame($brand, $pairEvidence->get(BrandEvidence::class));
         self::assertSame($title, $pairEvidence->get(TitleEvidence::class));
+    }
+
+    public function testAskingForAKindThePairHasNotCollectedIsRejected(): void
+    {
+        $pairEvidence = new PairEvidence(GtinEvidence::unknown(), BrandEvidence::agree());
+
+        $this->expectException(InvalidPairEvidence::class);
+
+        $pairEvidence->get(TitleEvidence::class);
     }
 }
