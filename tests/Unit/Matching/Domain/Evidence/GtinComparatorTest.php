@@ -56,4 +56,23 @@ final class GtinComparatorTest extends TestCase
 
         self::assertSame(Agreement::Conflict, $evidence->agreement);
     }
+
+    /**
+     * Merrell All Out Crush 2 in store 28349 has only an EAN_INVALID value, which is never used, so it has no GTIN claim.
+     */
+    public function testAProductWithoutAGtinIsUnknownNotAConflict(): void
+    {
+        $private = new PrivateProduct(
+            new ProductIdentity('77210', '5527b8b0', ''),
+            new GtinClaims(new GtinClaim(new Gtin('00195021856962'), TrustLevel::Explicit, 'EAN')),
+        );
+        $public = new PublicProduct(
+            new ProductIdentity('28349', '78931', '78931-10'),
+            new GtinClaims(),
+        );
+
+        $evidence = (new GtinComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Unknown, $evidence->agreement);
+    }
 }
