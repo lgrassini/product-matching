@@ -78,4 +78,33 @@ final class VariantComparatorTest extends TestCase
         yield 'opposite ends' => ['XL', 'XS'];
         yield 'neighbouring sizes' => ['XL', 'L'];
     }
+
+    #[DataProvider('letterSizeRanges')]
+    public function testLetterSizeRangesConflictOnlyWhenTheyCannotOverlap(
+        string $privateVariant,
+        string $publicVariant,
+        Agreement $agreement,
+    ): void {
+        $private = ProductBuilder::aProduct()->withVariant($privateVariant)->buildPrivate();
+        $public = ProductBuilder::aProduct()->withVariant($publicVariant)->buildPublic();
+
+        $evidence = (new VariantComparator())->compare($private, $public);
+
+        self::assertSame($agreement, $evidence->agreement);
+    }
+
+    /**
+     * SubTitles from the sample data: 437 private and 5,412 public products carry two letter sizes.
+     * Going up (XS/S) they are a range; going down (XL/S, a size and a short leg on private leggings) they are not.
+     *
+     * @return iterable<string, array{string, string, Agreement}>
+     */
+    public static function letterSizeRanges(): iterable
+    {
+        yield 'disjoint ranges' => ['XS/S', 'L/XL', Agreement::Conflict];
+        yield 'a size outside the range' => ['XS/S', 'XL', Agreement::Conflict];
+        yield 'overlapping ranges' => ['M/L', 'L/XL', Agreement::Unknown];
+        yield 'a size inside the range' => ['L/XL', 'XL', Agreement::Unknown];
+        yield 'a size and a leg length, not a range' => ['XL/S', 'M', Agreement::Unknown];
+    }
 }
