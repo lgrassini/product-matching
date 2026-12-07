@@ -18,6 +18,7 @@ final readonly class Variant
         $value = mb_strtolower($spelling);
         $value = self::decimalCommaToPoint($value);
         $value = self::joinFractionsToTheirWholeSize($value);
+        $value = self::letterSizeRangesWithASlash($value);
         $value = self::tightenRanges($value);
         $value = self::dropSeparators($value);
         if ($value === '') {
@@ -88,6 +89,12 @@ final readonly class Variant
     {
         // A point or spaces between a whole size and its fraction are dropped ("40.2/3" and "40 2/3" become "402/3").
         return preg_replace('/(?<=\d)(?:\.|\s+)(?=\d\/\d)/', '', $value) ?? '';
+    }
+
+    private static function letterSizeRangesWithASlash(string $value): string
+    {
+        // Two letter sizes ("m", "xl", "3xl", "xs") joined by a dash, and nothing else, are a range ("m-l" becomes "m/l").
+        return preg_replace('/^(\d?x*[sl]|m)-(\d?x*[sl]|m)$/D', '$1/$2', $value) ?? '';
     }
 
     private static function tightenRanges(string $value): string
