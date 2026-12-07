@@ -37,4 +37,23 @@ final class GtinComparatorTest extends TestCase
         self::assertSame(Agreement::Agree, $evidence->agreement);
         self::assertSame(TrustLevel::Inferred, $evidence->trustLevel);
     }
+
+    /**
+     * Harbinger gloves: size XL in the private catalogue, size XS in store 28843, each with its own explicit EAN.
+     */
+    public function testGtinsWithNothingInCommonConflict(): void
+    {
+        $private = new PrivateProduct(
+            new ProductIdentity('77210', '8649060b', ''),
+            new GtinClaims(new GtinClaim(new Gtin('03700006222525'), TrustLevel::Explicit, 'EAN')),
+        );
+        $public = new PublicProduct(
+            new ProductIdentity('28843', '2806533', '2806538.0'),
+            new GtinClaims(new GtinClaim(new Gtin('03700006222358'), TrustLevel::Explicit, 'EAN')),
+        );
+
+        $evidence = (new GtinComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Conflict, $evidence->agreement);
+    }
 }
