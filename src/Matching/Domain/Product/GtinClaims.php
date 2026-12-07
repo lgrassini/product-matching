@@ -28,6 +28,9 @@ final readonly class GtinClaims implements \IteratorAggregate
         $this->claims = array_values($byGtin);
     }
 
+    /**
+     * @return \Iterator<int, GtinClaim>
+     */
     public function getIterator(): \Iterator
     {
         return new \ArrayIterator($this->claims);

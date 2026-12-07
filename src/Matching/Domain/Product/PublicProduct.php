@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Matching\Domain\Product;
+
+/**
+ * A product in the public environment. A separate type from the private product, so the two sides of a pair are never swapped (D-005).
+ */
+final readonly class PublicProduct
+{
+    public function __construct(
+        public ProductIdentity $identity,
+        public GtinClaims $gtinClaims,
+    ) {
+    }
+}
