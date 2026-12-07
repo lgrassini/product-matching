@@ -7,13 +7,8 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Evidence;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Evidence\Agreement;
 use ProductMatching\Matching\Domain\Evidence\GtinComparator;
-use ProductMatching\Matching\Domain\Product\Gtin;
-use ProductMatching\Matching\Domain\Product\GtinClaim;
-use ProductMatching\Matching\Domain\Product\GtinClaims;
-use ProductMatching\Matching\Domain\Product\PrivateProduct;
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
-use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class GtinComparatorTest extends TestCase
 {
@@ -22,15 +17,8 @@ final class GtinComparatorTest extends TestCase
      */
     public function testASharedGtinAgreesWithTheWeakerTrustLevelOfTheTwoClaims(): void
     {
-        $gtin = new Gtin('00195021856962');
-        $private = new PrivateProduct(
-            new ProductIdentity('77210', '5527b8b0', ''),
-            new GtinClaims(new GtinClaim($gtin, TrustLevel::Explicit, 'EAN')),
-        );
-        $public = new PublicProduct(
-            new ProductIdentity('28349', '165705', '165705-45'),
-            new GtinClaims(new GtinClaim($gtin, TrustLevel::Inferred, 'EAN_DEDUCTED')),
-        );
+        $private = ProductBuilder::aProduct()->withGtin('00195021856962')->buildPrivate();
+        $public = ProductBuilder::aProduct()->withGtin('00195021856962', TrustLevel::Inferred, 'EAN_DEDUCTED')->buildPublic();
 
         $evidence = (new GtinComparator())->compare($private, $public);
 
@@ -43,14 +31,8 @@ final class GtinComparatorTest extends TestCase
      */
     public function testGtinsWithNothingInCommonConflict(): void
     {
-        $private = new PrivateProduct(
-            new ProductIdentity('77210', '8649060b', ''),
-            new GtinClaims(new GtinClaim(new Gtin('03700006222525'), TrustLevel::Explicit, 'EAN')),
-        );
-        $public = new PublicProduct(
-            new ProductIdentity('28843', '2806533', '2806538.0'),
-            new GtinClaims(new GtinClaim(new Gtin('03700006222358'), TrustLevel::Explicit, 'EAN')),
-        );
+        $private = ProductBuilder::aProduct()->withGtin('03700006222525')->buildPrivate();
+        $public = ProductBuilder::aProduct()->withGtin('03700006222358')->buildPublic();
 
         $evidence = (new GtinComparator())->compare($private, $public);
 
@@ -62,14 +44,8 @@ final class GtinComparatorTest extends TestCase
      */
     public function testAProductWithoutAGtinIsUnknownNotAConflict(): void
     {
-        $private = new PrivateProduct(
-            new ProductIdentity('77210', '5527b8b0', ''),
-            new GtinClaims(new GtinClaim(new Gtin('00195021856962'), TrustLevel::Explicit, 'EAN')),
-        );
-        $public = new PublicProduct(
-            new ProductIdentity('28349', '78931', '78931-10'),
-            new GtinClaims(),
-        );
+        $private = ProductBuilder::aProduct()->withGtin('00195021856962')->buildPrivate();
+        $public = ProductBuilder::aProduct()->buildPublic();
 
         $evidence = (new GtinComparator())->compare($private, $public);
 
@@ -82,15 +58,8 @@ final class GtinComparatorTest extends TestCase
      */
     public function testASharedRestrictedCirculationNumberIsNotAnAgreement(): void
     {
-        $inStoreNumber = new Gtin('00000020036232');
-        $private = new PrivateProduct(
-            new ProductIdentity('77210', '19819b99', ''),
-            new GtinClaims(new GtinClaim($inStoreNumber, TrustLevel::Explicit, 'EAN')),
-        );
-        $public = new PublicProduct(
-            new ProductIdentity('28843', 'made-up', ''),
-            new GtinClaims(new GtinClaim($inStoreNumber, TrustLevel::Explicit, 'EAN')),
-        );
+        $private = ProductBuilder::aProduct()->withGtin('00000020036232')->buildPrivate();
+        $public = ProductBuilder::aProduct()->withGtin('00000020036232')->buildPublic();
 
         $evidence = (new GtinComparator())->compare($private, $public);
 
