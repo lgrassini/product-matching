@@ -64,6 +64,7 @@ Implemented:
 
 Designed only:
 
+- the equivalent offers specification: the prototype's ambiguity guard demotes every rival store where several public products qualify ([D-012](decisions.md))
 - REF/MPN blocking scoped by brand (the sample's MPNs are often scraped junk)
 - weights learned from reviewer decisions (Fellegi–Sunter m/u probabilities [1] or a classifier), possibly bootstrapped with GTINs as weak labels [3]
 - embedding-based candidate generation (ANN search) for products with poor titles
