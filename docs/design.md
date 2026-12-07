@@ -156,7 +156,7 @@ Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a sa
 
 - **Precision over recall.** Any doubt becomes a suggestion, not a connection: an inferred GTIN without brand and title support, a GTIN derived from a REF, a GTIN conflict, or two qualifying products in one store that are not equivalent offers.
 - **Rules over machine learning.** There are no labels, the time budget is short, and every decision must carry a reason. Learned weights come later, from reviewer decisions.
-- **Simple similarity.** Token Jaccard instead of embeddings: explainable and cheap, but weaker on poor titles.
+- **Simple similarity.** Token Jaccard instead of TF-IDF weights or embeddings: explainable, cheap and reproducible, but every word weighs the same and it is weaker on poor titles ([D-016](decisions.md)).
 - **In-memory indexes in the prototype.** The public file is streamed once, and only products whose GTIN or brand appears in the private catalogue are kept ([D-008](decisions.md)). Memory grows with the number of candidates, and production needs real indexes (see below). Each run sanitizes the public file again. Production does it once, at ingestion (see below).
 - **Unknown attributes are ignored.** This avoids treating noise as identity evidence, at the cost of missing some useful source-specific keys.
 
