@@ -56,6 +56,19 @@ final class BrandComparatorTest extends TestCase
         yield 'one brand spelled at the start of the other, but not as a whole word' => ['ONLY', 'ON'];
     }
 
+    /**
+     * Buff Coolnet socks in store 28843 have no #brand# attribute, like about one public product in five.
+     */
+    public function testAProductWithoutABrandIsUnknown(): void
+    {
+        $private = ProductBuilder::aProduct()->withBrand('BUFF')->buildPrivate();
+        $public = ProductBuilder::aProduct()->withoutBrand()->buildPublic();
+
+        $evidence = (new BrandComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Unknown, $evidence->agreement);
+    }
+
     #[DataProvider('subBrands')]
     public function testASubBrandIsUnknownNotAConflict(string $privateBrand, string $publicBrand): void
     {
