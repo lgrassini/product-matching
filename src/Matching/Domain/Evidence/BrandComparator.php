@@ -12,7 +12,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
  * related by name, but not proven to be the same company ("Brooks" and "Brooks Brothers"). Any other brand conflicts.
  * Without a brand on either side, the evidence is unknown.
  */
-final readonly class BrandComparator
+final readonly class BrandComparator implements Comparator
 {
     public function compare(PrivateProduct $private, PublicProduct $public): BrandEvidence
     {

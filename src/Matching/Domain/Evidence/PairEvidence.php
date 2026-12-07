@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Domain\Evidence;
 
+use ProductMatching\Matching\Domain\Product\PrivateProduct;
+use ProductMatching\Matching\Domain\Product\PublicProduct;
+
 /**
  * All the evidence collected for one pair, searchable by kind. Exactly one piece of evidence per kind.
  */
@@ -23,6 +26,17 @@ final readonly class PairEvidence
         }
 
         $this->evidenceByKind = $evidenceByKind;
+    }
+
+    /**
+     * Runs each comparator given on the pair. Two comparators of the same kind are rejected.
+     */
+    public static function collect(PrivateProduct $private, PublicProduct $public, Comparator ...$comparators): self
+    {
+        return new self(...array_map(
+            static fn (Comparator $comparator): Evidence => $comparator->compare($private, $public),
+            array_values($comparators),
+        ));
     }
 
     /**

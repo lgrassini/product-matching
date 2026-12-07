@@ -13,7 +13,7 @@ use ProductMatching\Matching\Domain\Product\TrustLevel;
  * GTINs with nothing in common conflict. Without a GTIN on either side, the evidence is unknown, never a conflict.
  * Restricted circulation numbers are ignored: they neither agree nor conflict (D-014).
  */
-final readonly class GtinComparator
+final readonly class GtinComparator implements Comparator
 {
     public function compare(PrivateProduct $private, PublicProduct $public): GtinEvidence
     {

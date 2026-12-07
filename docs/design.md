@@ -118,7 +118,7 @@ Policies and ports:
 
 - **Matching strategy**: composed of injected parts. Each part is open to extension: a new pass, evidence kind or rule is a new class, not an edit.
   - candidate generators: one per blocking pass (Strategy)
-  - evidence comparators: one per evidence kind
+  - evidence comparators: one per evidence kind, behind one comparator interface (Strategy); pair evidence collects what the comparators given produce
   - the scorer: turns a pair's evidence into a score (Strategy)
   - the confidence policy, per pair: an ordered list of rules (Chain of Responsibility)
   - the ambiguity guard, per rival store: a separate policy, because it must see every pair at once. It asks the equivalent offers specification, which compares two public products

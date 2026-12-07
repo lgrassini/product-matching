@@ -10,7 +10,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 /**
  * Compares the title tokens of a pair, as written, with no translation (D-017).
  */
-final readonly class TitleComparator
+final readonly class TitleComparator implements Comparator
 {
     public function compare(PrivateProduct $private, PublicProduct $public): TitleEvidence
     {

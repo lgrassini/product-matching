@@ -10,7 +10,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 /**
  * Compares the category tags of a pair. Stores file products differently, so a low overlap is never a conflict.
  */
-final readonly class CategoryComparator
+final readonly class CategoryComparator implements Comparator
 {
     public function compare(PrivateProduct $private, PublicProduct $public): CategoryEvidence
     {

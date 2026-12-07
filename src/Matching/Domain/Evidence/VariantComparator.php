@@ -12,7 +12,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
  * Letter sizes compare as ranges: ranges that cannot overlap conflict, overlapping ones are unknown.
  * Without a variant on either side, the evidence is unknown.
  */
-final readonly class VariantComparator
+final readonly class VariantComparator implements Comparator
 {
     public function compare(PrivateProduct $private, PublicProduct $public): VariantEvidence
     {
