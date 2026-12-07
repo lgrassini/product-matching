@@ -30,6 +30,6 @@ final readonly class PairEvidence
             }
         }
 
-        throw new \OutOfBoundsException(sprintf('No %s in this pair evidence.', $kind));
+        throw InvalidPairEvidence::missingKind($kind);
     }
 }
