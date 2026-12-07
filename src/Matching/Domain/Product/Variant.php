@@ -36,6 +36,16 @@ final readonly class Variant
         return preg_match('/^\d+(?:\.\d+)?$/D', $this->value) === 1;
     }
 
+    /**
+     * An international letter size: "s", "m", "l", with any number of "x" before "s" or "l"
+     * ("xs", "xxl"), or a count of "x" ("3xl", "2xs").
+     */
+    public function isLetterSize(): bool
+    {
+        // "m" alone, or "s" or "l" after optional x's or after a digit and x's ("xl", "xxs", "3xl"), and nothing else.
+        return preg_match('/^(?:m|(?:\dx+|x*)[sl])$/D', $this->value) === 1;
+    }
+
     private static function decimalCommaToPoint(string $value): string
     {
         // A comma between two digits is a decimal point ("42,5" becomes "42.5").
