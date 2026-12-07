@@ -28,6 +28,11 @@ final readonly class GtinClaims implements \IteratorAggregate
         $this->claims = array_values($byGtin);
     }
 
+    public function isEmpty(): bool
+    {
+        return $this->claims === [];
+    }
+
     /**
      * @return \Iterator<int, GtinClaim>
      */
