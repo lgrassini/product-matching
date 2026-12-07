@@ -18,16 +18,10 @@ final readonly class TitleTokens
     }
 
     /**
-     * Token Jaccard (D-016): the words both titles share over the words in either, from 0 to 1.
-     * Two titles with no words share nothing, so they are 0.
+     * Token Jaccard (D-016), from 0 to 1.
      */
     public function similarityTo(self $other): float
     {
-        $allWords = count(array_unique([...$this->tokens, ...$other->tokens]));
-        if ($allWords === 0) {
-            return 0.0;
-        }
-
-        return count(array_intersect($this->tokens, $other->tokens)) / $allWords;
+        return TokenJaccard::between($this->tokens, $other->tokens);
     }
 }

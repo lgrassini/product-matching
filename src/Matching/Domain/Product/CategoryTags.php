@@ -20,16 +20,10 @@ final readonly class CategoryTags
     }
 
     /**
-     * Token Jaccard (D-016): the words both share over the words in either, from 0 to 1.
-     * No words on either side share nothing, so they are 0.
+     * Token Jaccard (D-016), from 0 to 1.
      */
     public function overlapWith(self $other): float
     {
-        $allWords = count(array_unique([...$this->tokens, ...$other->tokens]));
-        if ($allWords === 0) {
-            return 0.0;
-        }
-
-        return count(array_intersect($this->tokens, $other->tokens)) / $allWords;
+        return TokenJaccard::between($this->tokens, $other->tokens);
     }
 }
