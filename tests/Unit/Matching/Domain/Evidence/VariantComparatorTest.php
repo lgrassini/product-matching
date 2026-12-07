@@ -56,4 +56,26 @@ final class VariantComparatorTest extends TestCase
         yield 'whole against decimal size' => ['47', '41.5'];
         yield 'close decimal size' => ['47', '46.5'];
     }
+
+    #[DataProvider('differentLetterSizes')]
+    public function testTwoDifferentLetterSizesConflict(string $privateVariant, string $publicVariant): void
+    {
+        $private = ProductBuilder::aProduct()->withVariant($privateVariant)->buildPrivate();
+        $public = ProductBuilder::aProduct()->withVariant($publicVariant)->buildPublic();
+
+        $evidence = (new VariantComparator())->compare($private, $public);
+
+        self::assertSame(Agreement::Conflict, $evidence->agreement);
+    }
+
+    /**
+     * Harbinger gloves: size XL in the private catalogue, sizes XS and L in store 28843.
+     *
+     * @return iterable<string, array{string, string}>
+     */
+    public static function differentLetterSizes(): iterable
+    {
+        yield 'opposite ends' => ['XL', 'XS'];
+        yield 'neighbouring sizes' => ['XL', 'L'];
+    }
 }
