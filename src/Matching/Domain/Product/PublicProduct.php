@@ -13,6 +13,7 @@ final readonly class PublicProduct
         public ProductIdentity $identity,
         public GtinClaims $gtinClaims,
         public ?Brand $brand,
+        public ?Variant $variant,
     ) {
     }
 }
