@@ -25,6 +25,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Code**: the product's main identifier within a store. Its meaning is source-specific.
 - **SubCode**: distinguishes a variant, child product or offer. It is part of the identity even when empty.
 - **Variant**: a purchasable option such as size, colour, capacity or pack quantity. It is never collapsed into its parent without evidence.
+- **Size range** *(ours)*: a variant covering consecutive sizes, written going up (`XS/S`, `L/XL`). Two size ranges are compared by overlap: ranges that cannot overlap conflict, overlapping ones are unknown.
 - **Parent product**: the product a variant belongs to (`#parent_code#`).
 - **Active**: lifecycle state. `1` means active; `0` or a negative value means not found or inactive.
 - **Set-aside row** *(ours)*: a raw row that cannot become a product (missing or invalid identity, unreadable row). It is skipped with a reason, and the run continues.

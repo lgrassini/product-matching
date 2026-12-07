@@ -37,13 +37,45 @@ final readonly class Variant
     }
 
     /**
-     * An international letter size: "s", "m", "l", with any number of "x" before "s" or "l"
-     * ("xs", "xxl"), or a count of "x" ("3xl", "2xs").
+     * The international letter sizes this variant covers: one size ("xl", "3xl"), or a range written
+     * going up ("xs/s", "l/xl"). Null when the variant is not written that way, including two sizes
+     * going down ("xl/s": a size and a short leg length, not a range).
      */
-    public function isLetterSize(): bool
+    public function letterSizeRange(): ?LetterSizeRange
     {
-        // "m" alone, or "s" or "l" after optional x's or after a digit and x's ("xl", "xxs", "3xl"), and nothing else.
-        return preg_match('/^(?:m|(?:\dx+|x*)[sl])$/D', $this->value) === 1;
+        $sizes = explode('/', $this->value);
+        $positions = array_map(self::letterSizePosition(...), $sizes);
+        if (count($positions) > 2 || in_array(null, $positions, true)) {
+            return null;
+        }
+
+        $smallest = $positions[0];
+        $largest = $positions[count($positions) - 1];
+        if (count($positions) === 2 && $smallest >= $largest) {
+            return null;
+        }
+
+        return new LetterSizeRange($smallest, $largest);
+    }
+
+    /**
+     * The position of one letter size: "m" is 0, each step towards "l", "xl", "xxl" adds one,
+     * each step towards "s", "xs", "xxs" takes one away. Null for anything else.
+     */
+    private static function letterSizePosition(string $size): ?int
+    {
+        if ($size === 'm') {
+            return 0;
+        }
+
+        // "s" or "l", after either one digit and an "x" ("3xl", "2xs") or any number of x's ("xl", "xxs"), and nothing else.
+        if (preg_match('/^(?:(\d)x|(x*))([sl])$/D', $size, $parts) !== 1) {
+            return null;
+        }
+
+        $extraSteps = $parts[1] !== '' ? (int) $parts[1] : strlen($parts[2]);
+
+        return $parts[3] === 'l' ? 1 + $extraSteps : -1 - $extraSteps;
     }
 
     private static function decimalCommaToPoint(string $value): string
