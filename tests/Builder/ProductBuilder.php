@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Tests\Builder;
 
+use ProductMatching\Matching\Domain\Product\Brand;
 use ProductMatching\Matching\Domain\Product\Gtin;
 use ProductMatching\Matching\Domain\Product\GtinClaim;
 use ProductMatching\Matching\Domain\Product\GtinClaims;
@@ -23,12 +24,13 @@ final readonly class ProductBuilder
     private function __construct(
         private ProductIdentity $identity,
         private array $gtinClaims,
+        private Brand $brand,
     ) {
     }
 
     public static function aProduct(): self
     {
-        return new self(new ProductIdentity('store', 'code', ''), []);
+        return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'));
     }
 
     public function withGtin(string $gtin, TrustLevel $trustLevel = TrustLevel::Explicit, string $provenance = 'EAN'): self
@@ -36,16 +38,22 @@ final readonly class ProductBuilder
         return new self(
             $this->identity,
             [...$this->gtinClaims, new GtinClaim(new Gtin($gtin), $trustLevel, $provenance)],
+            $this->brand,
         );
+    }
+
+    public function withBrand(string $brand): self
+    {
+        return new self($this->identity, $this->gtinClaims, new Brand($brand));
     }
 
     public function buildPrivate(): PrivateProduct
     {
-        return new PrivateProduct($this->identity, new GtinClaims(...$this->gtinClaims));
+        return new PrivateProduct($this->identity, new GtinClaims(...$this->gtinClaims), $this->brand);
     }
 
     public function buildPublic(): PublicProduct
     {
-        return new PublicProduct($this->identity, new GtinClaims(...$this->gtinClaims));
+        return new PublicProduct($this->identity, new GtinClaims(...$this->gtinClaims), $this->brand);
     }
 }

@@ -12,6 +12,7 @@ final readonly class PrivateProduct
     public function __construct(
         public ProductIdentity $identity,
         public GtinClaims $gtinClaims,
+        public Brand $brand,
     ) {
     }
 }
