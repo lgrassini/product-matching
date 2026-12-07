@@ -16,4 +16,12 @@ final readonly class TitleTokens
     {
         $this->tokens = array_values(array_unique(NormalisedWords::of($title)));
     }
+
+    /**
+     * Token Jaccard (D-016), from 0 to 1.
+     */
+    public function similarityTo(self $other): float
+    {
+        return TokenJaccard::between($this->tokens, $other->tokens);
+    }
 }

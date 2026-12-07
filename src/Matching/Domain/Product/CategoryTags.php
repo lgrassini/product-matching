@@ -18,4 +18,12 @@ final readonly class CategoryTags
     {
         $this->tokens = array_values(array_unique(NormalisedWords::of($categoryTags)));
     }
+
+    /**
+     * Token Jaccard (D-016), from 0 to 1.
+     */
+    public function overlapWith(self $other): float
+    {
+        return TokenJaccard::between($this->tokens, $other->tokens);
+    }
 }

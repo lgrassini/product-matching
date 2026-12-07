@@ -18,6 +18,7 @@ final readonly class Variant
         $value = mb_strtolower($spelling);
         $value = self::decimalCommaToPoint($value);
         $value = self::joinFractionsToTheirWholeSize($value);
+        $value = self::letterSizeRangesWithASlash($value);
         $value = self::tightenRanges($value);
         $value = self::dropSeparators($value);
         if ($value === '') {
@@ -25,6 +26,57 @@ final readonly class Variant
         }
 
         $this->value = $value;
+    }
+
+    /**
+     * A size written as a number: whole, decimal or with a fraction joined to it ("47", "41.5", "391/3" for 39⅓).
+     */
+    public function isNumber(): bool
+    {
+        // Digits, optionally followed by either a point and more digits, or a one-digit fraction ("1/3"), and nothing else.
+        return preg_match('/^\d+(?:\.\d+|\d\/\d)?$/D', $this->value) === 1;
+    }
+
+    /**
+     * The international letter sizes this variant covers: one size ("xl", "3xl"), or a range written
+     * going up ("xs/s", "l/xl"). Null when the variant is not written that way, including two sizes
+     * going down ("xl/s": a size and a short leg length, not a range).
+     */
+    public function letterSizeRange(): ?LetterSizeRange
+    {
+        $sizes = explode('/', $this->value);
+        $positions = array_map(self::letterSizePosition(...), $sizes);
+        if (count($positions) > 2 || in_array(null, $positions, true)) {
+            return null;
+        }
+
+        $smallest = $positions[0];
+        $largest = $positions[count($positions) - 1];
+        if (count($positions) === 2 && $smallest >= $largest) {
+            return null;
+        }
+
+        return new LetterSizeRange($smallest, $largest);
+    }
+
+    /**
+     * The position of one letter size: "m" is 0, each step towards "l", "xl", "xxl" adds one,
+     * each step towards "s", "xs", "xxs" takes one away. Null for anything else.
+     */
+    private static function letterSizePosition(string $size): ?int
+    {
+        if ($size === 'm') {
+            return 0;
+        }
+
+        // "s" or "l", after either one digit and an "x" ("3xl", "2xs") or any number of x's ("xl", "xxs"), and nothing else.
+        if (preg_match('/^(?:(\d)x|(x*))([sl])$/D', $size, $parts) !== 1) {
+            return null;
+        }
+
+        $extraSteps = $parts[1] !== '' ? (int) $parts[1] : strlen($parts[2]);
+
+        return $parts[3] === 'l' ? 1 + $extraSteps : -1 - $extraSteps;
     }
 
     private static function decimalCommaToPoint(string $value): string
@@ -37,6 +89,12 @@ final readonly class Variant
     {
         // A point or spaces between a whole size and its fraction are dropped ("40.2/3" and "40 2/3" become "402/3").
         return preg_replace('/(?<=\d)(?:\.|\s+)(?=\d\/\d)/', '', $value) ?? '';
+    }
+
+    private static function letterSizeRangesWithASlash(string $value): string
+    {
+        // Two letter sizes ("m", "xl", "3xl", "xs") joined by a dash, and nothing else, are a range ("m-l" becomes "m/l").
+        return preg_replace('/^(\d?x*[sl]|m)-(\d?x*[sl]|m)$/D', '$1/$2', $value) ?? '';
     }
 
     private static function tightenRanges(string $value): string
