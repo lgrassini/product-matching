@@ -12,7 +12,7 @@ Guiding principle from the requirements: **precision for connections, uncertaint
 
 Comparing every pair is impossible at scale. Blocking [2] keeps only plausible pairs. The passes look up product indexes kept up to date by Indexing (component 3), which also counts how often each title token appears. The candidate set is the union of several cheap passes:
 
-- **Pass A, same GTIN**: an exact lookup in a GTIN index.
+- **Pass A, same GTIN**: an exact lookup in a GTIN index. Restricted circulation numbers are not looked up: they are not globally unique ([D-014](decisions.md)).
 - **Pass B, same brand and shared title tokens**: a token index restricted to the brand, keeping the top-K by token overlap.
 
 Each pass covers the other's blind spot. The sample data needs both: about 86% of public products have no usable GTIN.

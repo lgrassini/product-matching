@@ -26,4 +26,14 @@ final class SameGtinPassTest extends TestCase
 
         self::assertEquals([$inRivalStore], (new SameGtinPass($index, 10))->candidatesFor($private, ['28349']));
     }
+
+    public function testARestrictedCirculationNumberFindsNoCandidates(): void
+    {
+        // A real in-store number (EAN-13 starting with 2) from the private sample. The public product and K = 10 are made up.
+        $private = ProductBuilder::aProduct()->withGtin('02050002999176')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', 'in-store-code')->withGtin('02050002999176')->buildPublic());
+
+        self::assertSame([], (new SameGtinPass($index, 10))->candidatesFor($private, ['28349']));
+    }
 }
