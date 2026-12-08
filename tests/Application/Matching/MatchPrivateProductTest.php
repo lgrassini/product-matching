@@ -1,0 +1,135 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Tests\Application\Matching;
+
+use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Application\MatchPrivateProduct;
+use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
+use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
+use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
+use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
+use ProductMatching\Matching\Domain\Decision\ContradictionRule;
+use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
+use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
+use ProductMatching\Matching\Domain\Decision\PairDecision;
+use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
+use ProductMatching\Matching\Domain\Decision\SupportedGtinRule;
+use ProductMatching\Matching\Domain\Decision\TrustedGtinRule;
+use ProductMatching\Matching\Domain\Decision\WeightedScorer;
+use ProductMatching\Matching\Domain\Evidence\BrandComparator;
+use ProductMatching\Matching\Domain\Evidence\BrandEvidence;
+use ProductMatching\Matching\Domain\Evidence\CategoryComparator;
+use ProductMatching\Matching\Domain\Evidence\CategoryEvidence;
+use ProductMatching\Matching\Domain\Evidence\GtinComparator;
+use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
+use ProductMatching\Matching\Domain\Evidence\TitleComparator;
+use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
+use ProductMatching\Matching\Domain\Evidence\VariantComparator;
+use ProductMatching\Matching\Domain\Product\ProductIdentity;
+use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
+use ProductMatching\Tests\Builder\ProductBuilder;
+
+final class MatchPrivateProductTest extends TestCase
+{
+    public function testItConnectsSuggestsAndDropsNonMatchesAcrossRivalStoresWithTheirReasons(): void
+    {
+        // Real Buff products and EAN from store 28349. The private title and the product in store 28843 are made up.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic());
+        $index->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28349', '28843']);
+
+        // Polar: (4 × 1 + 2 × 1 + 3 × 4/5 + 1 × 0) / 10 = 0.84, and its trusted EAN agrees.
+        self::assertDecided(
+            [new ProductIdentity('28349', '100072', ''), PairDecision::connection('trusted GTIN agrees'), 0.84],
+            $outcome->connections(),
+        );
+        // No GTIN on the public side: (2 × 1 + 3 × 4/7 + 1 × 0) / 6 = 13/21. DryFlx, (2 + 3 × 1/9) / 6 ≈ 0.39, is a non-match and dropped.
+        self::assertDecided(
+            [new ProductIdentity('28843', 'buff-polar', ''), PairDecision::suggestion('score reaches the minimum'), 13 / 21],
+            $outcome->suggestions(),
+        );
+    }
+
+    public function testARivalStoreWithNoCandidatesIsReportedApartFromOneWithOnlyNonMatches(): void
+    {
+        // Buff DryFlx in store 28349 shares only "buff" with the made-up private title, so it is a non-match. Store 28843 has nothing.
+        $private = ProductBuilder::aProduct()->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28349', '28843']);
+
+        self::assertSame(['28843'], $outcome->rivalStoresWithoutCandidates());
+        self::assertSame(['28349'], $outcome->rivalStoresWithOnlyNonMatches());
+    }
+
+    public function testNoRivalStoresGivesAnEmptyOutcome(): void
+    {
+        // Buff Polar and its real EAN in store 28349 would connect, but the customer follows no rival store.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, []);
+
+        self::assertSame([], $outcome->connections());
+        self::assertSame([], $outcome->suggestions());
+        self::assertSame([], $outcome->rivalStoresWithoutCandidates());
+        self::assertSame([], $outcome->rivalStoresWithOnlyNonMatches());
+    }
+
+    /**
+     * Scores are floats, so they are compared with a small delta.
+     *
+     * @param array{ProductIdentity, PairDecision, float} $expected
+     * @param list<DecidedCandidate> $actual
+     */
+    private static function assertDecided(array $expected, array $actual): void
+    {
+        self::assertCount(1, $actual);
+        self::assertEquals($expected[0], $actual[0]->publicProduct);
+        self::assertEquals($expected[1], $actual[0]->decision);
+        self::assertEqualsWithDelta($expected[2], $actual[0]->score->value, 0.0001);
+    }
+
+    /**
+     * Made-up configuration: K 10, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
+     * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5.
+     */
+    private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
+    {
+        $minimumScore = new Score(0.5);
+
+        return new MatchPrivateProduct(
+            [new SameGtinPass($index, new CandidateLimit(10)), new SameBrandAndTitleTokensPass($index, new CandidateLimit(10))],
+            [new GtinComparator(), new BrandComparator(), new VariantComparator(), new TitleComparator(), new CategoryComparator()],
+            new WeightedScorer([
+                GtinEvidence::class => 4.0,
+                BrandEvidence::class => 2.0,
+                TitleEvidence::class => 3.0,
+                CategoryEvidence::class => 1.0,
+            ]),
+            new ConfidencePolicy(
+                [
+                    new ContradictionRule(),
+                    new GtinConflictRule($minimumScore),
+                    new TrustedGtinRule(TrustLevel::SourceDerived),
+                    new SupportedGtinRule(0.5),
+                ],
+                new MinimumScoreRule($minimumScore),
+            ),
+            new AmbiguityGuard(),
+            new SuggestionLimit(5),
+        );
+    }
+}

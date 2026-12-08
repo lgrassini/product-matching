@@ -13,15 +13,11 @@ final readonly class Suggestions
     /** @var list<DecidedCandidate> */
     private array $ranked;
 
-    public function __construct(int $limit, DecidedCandidate ...$suggestions)
+    public function __construct(SuggestionLimit $limit, DecidedCandidate ...$suggestions)
     {
-        if ($limit < 1) {
-            throw InvalidSuggestionLimit::belowOne($limit);
-        }
-
         $ranked = array_values($suggestions);
         usort($ranked, static fn (DecidedCandidate $a, DecidedCandidate $b): int => $b->score->value <=> $a->score->value);
-        $this->ranked = array_slice($ranked, 0, $limit);
+        $this->ranked = array_slice($ranked, 0, $limit->value);
     }
 
     /**
