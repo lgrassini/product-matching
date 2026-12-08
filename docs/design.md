@@ -8,6 +8,8 @@ Domain terms are defined in the [glossary](glossary.md). The details are in [dat
 
 The workflow follows the classic record-linkage pipeline (references in the [matching strategy](matching-strategy.md)).
 
+![Product matching workflow components: coded in green, partly coded in amber, designed only in grey](product-matching-workflow.png)
+
 1. **Ingestion** (coded, minimal): readers stream raw records into private and public products, identified by `(StoreID, Code, SubCode)`. Raw values are kept.
 2. **Standardisation** (coded): the translator parses `Attributes` into typed evidence with provenance, validates GTINs, and normalises brand, title and variant. Words in variants and brands are translated through the alias table (component 11). A record it cannot translate is set aside with a reason.
 3. **Indexing** (coded, in memory): keeps the product indexes up to date with each clean product. Active public products are indexed per store, by GTIN and by brand + title tokens; inactive ones are removed. It owns tokenisation and token counts, so lookups follow the same rules. A public product is indexed once and shared by every customer. A private-side index by GTIN and brand, kept per customer, serves the reverse lookup (designed only). Indexing a product never starts a match. The prototype builds the index once per run from the input files, through one port; updates, removals and the split into writing and lookup sides are designed only.

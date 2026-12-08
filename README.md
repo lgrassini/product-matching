@@ -2,6 +2,8 @@
 
 A reliable product-matching workflow between a private catalogue and public rival stores: the design, and a tested prototype of its core path.
 
+![Product matching workflow components: coded in green, partly coded in amber, designed only in grey](docs/product-matching-workflow.png)
+
 ## Reading path
 
 1. This README: how to run it, what it does not do yet.
