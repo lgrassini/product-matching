@@ -24,6 +24,7 @@ These come from the requirements and from inspecting the sample data:
 - **Variant mismatch**: private products carry the variant in SubTitle with an empty SubCode, while public products use SubCode.
 - **Repeated or overlapping keys**: the same concept can appear under several attribute keys.
 - **Stale products**: inactive public products (`Active` ≤ 0) can still be in the data.
+- **Packed photo field**: `PhotoURL` joins the photo's hash, URL, width, height and size with `=>`. The review snapshot keeps only the URL, and nothing if the field has another shape. The title, URL, price and currency are kept as written for the reviewer; matching never reads them.
 
 ## Sanitization
 
