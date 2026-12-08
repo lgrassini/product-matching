@@ -21,6 +21,7 @@ use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\MinimumTitleSimilarity;
 use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
+use ProductMatching\Matching\Domain\Decision\PolicyVersion;
 use ProductMatching\Matching\Domain\Decision\ProductMatch;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -96,6 +97,20 @@ final class MatchPrivateProductTest extends TestCase
         self::assertEquals(new \DateTimeImmutable(self::NOW), $outcome->suggestions()[0]->matchedAt);
     }
 
+    public function testEachMatchCarriesThePolicyVersionThatDecidedIt(): void
+    {
+        // Buff Polar connects in store 28349 and is suggested in store 28843, as in the first test.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+        $index->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28349', '28843']);
+
+        self::assertEquals(new PolicyVersion('2026-12-08.1'), $outcome->connections()[0]->policyVersion);
+        self::assertEquals(new PolicyVersion('2026-12-08.1'), $outcome->suggestions()[0]->policyVersion);
+    }
+
     public function testARivalStoreWithNoCandidatesIsReportedApartFromOneWithOnlyNonMatches(): void
     {
         // Buff DryFlx in store 28349 shares only "buff" with the made-up private title, so it is a non-match. Store 28843 has nothing.
@@ -165,7 +180,7 @@ final class MatchPrivateProductTest extends TestCase
 
     /**
      * Made-up configuration: K 10, frequent-token cutoff 1,000, equivalence threshold 0.8, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
-     * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5. The clock is frozen.
+     * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5, policy version 2026-12-08.1. The clock is frozen.
      */
     private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
     {
@@ -192,6 +207,7 @@ final class MatchPrivateProductTest extends TestCase
             new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8))),
             new SuggestionLimit(5),
             new FrozenClock(new \DateTimeImmutable(self::NOW)),
+            new PolicyVersion('2026-12-08.1'),
         );
     }
 }
