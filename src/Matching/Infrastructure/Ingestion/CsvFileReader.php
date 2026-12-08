@@ -45,6 +45,28 @@ final readonly class CsvFileReader
     }
 
     /**
+     * The row that starts at a byte offset given by rows(), keyed by the header.
+     *
+     * @return array<string, string>
+     */
+    public function rowAt(int $offset): array
+    {
+        $file = fopen($this->path, 'r');
+        if ($file === false) {
+            throw new \RuntimeException(sprintf('Cannot open %s.', $this->path));
+        }
+
+        try {
+            $header = $this->fields($file) ?? [];
+            fseek($file, $offset);
+
+            return array_combine($header, $this->fields($file) ?? []);
+        } finally {
+            fclose($file);
+        }
+    }
+
+    /**
      * @param resource $file
      *
      * @return list<string>|null
