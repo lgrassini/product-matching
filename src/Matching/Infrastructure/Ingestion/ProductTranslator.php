@@ -20,7 +20,7 @@ use ProductMatching\Matching\Domain\Product\TrustLevel;
 use ProductMatching\Matching\Domain\Product\Variant;
 
 /**
- * Anti-Corruption Layer: turns a raw row into a product of the Matching model, using the key mapping.
+ * Anti-Corruption Layer: turns a raw row into a product of the Matching model, using the key mapping and the vocabulary.
  * Bad content (an invalid GTIN, brand or variant) is dropped, and the product continues without it.
  */
 final readonly class ProductTranslator
@@ -28,6 +28,7 @@ final readonly class ProductTranslator
     public function __construct(
         private AttributesParser $attributesParser,
         private KeyMapping $keyMapping,
+        private Vocabulary $vocabulary,
     ) {
     }
 
@@ -81,7 +82,7 @@ final readonly class ProductTranslator
         foreach ($this->attributesParser->parse($row['Attributes']) as [$key, $value]) {
             try {
                 if ($key === $this->keyMapping->brandKey) {
-                    $brand = new Brand($value);
+                    $brand = $this->vocabulary->brand(new Brand($value));
                 } elseif ($key === $this->keyMapping->derivedFromRefMarker) {
                     $derivedFromRef = true;
                 } elseif (isset($this->keyMapping->gtinTrustByKey[$key])) {
@@ -98,7 +99,7 @@ final readonly class ProductTranslator
         );
 
         try {
-            $variant = new Variant($row['SubTitle']);
+            $variant = $this->vocabulary->variant(new Variant($row['SubTitle']));
         } catch (InvalidVariant) {
             $variant = null;
         }
