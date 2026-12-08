@@ -272,7 +272,7 @@ final class MatchPrivateProductTest extends TestCase
             new FrozenClock(new \DateTimeImmutable(self::NOW)),
             new PolicyVersion('2026-12-08.1'),
             $catalogue->snapshots,
-            new InMemoryRivalStores($rivalStores),
+            new InMemoryRivalStores($rivalStores, []),
         );
     }
 }

@@ -69,6 +69,8 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Contradiction** *(ours)*: evidence that two products are different, e.g. a different EAN or brand, or an incompatible variant.
 - **Candidate** *(ours)*: a public product worth comparing to a private product.
 - **Candidate eligibility** *(ours)*: the domain rule that decides which public products may become candidates. Today: active products only.
+- **Matching eligibility** *(ours)*: the domain rule that decides which private products are matched. Today: active products only.
+- **Plausible public product** *(ours)*: an eligible public product that shares a GTIN or a brand with at least one private product. Only plausible products are kept in the product index, because no pass could find any other ([D-008](decisions.md)).
 - **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
 - **Pass** *(ours)*: one candidate generator, a cheap lookup in the product index. Pass A finds public products with the same GTIN; pass B, the same brand and shared title tokens. Each pass returns at most K candidates per rival store.
 - **Candidate source** *(ours)*: the passes that found a candidate, e.g. "same GTIN". A product found by both passes names both.
@@ -97,11 +99,11 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Match identity**: `(PrivateStoreID, PrivateCode, PrivateSubCode, PublicStoreID, PublicCode, PublicSubCode)`.
 - **Connection**: a confirmed match. High precision, very few false positives. Created manually, by a deterministic rule, or by an automated decision that meets the confidence policy.
 - **Suggestion**: a plausible, unconfirmed match for review. It carries both identities, method, reason, source, timestamps and enough public data to review it.
-- **Matched at** *(ours)*: when the matching service proposed a match, read from a clock.
+- **Matched at** *(ours)*: when the matching service proposed a match, read from a clock, in UTC.
 - **Review snapshot** *(ours)*: the public data a reviewer needs to judge a match, as the public store wrote it: title, URL, photo URL, price and currency. Read only for the public products that become matches, never kept in the product index.
 - **Suggestion limit**: the maximum number of suggestions per private product across the selected rival stores (normally 5–10).
 - **Matching run** *(ours)*: matching one private product once. Every match it proposes carries the private product's identity, the time of the run and the policy version.
-- **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason, and the rival stores where no candidate was found apart from those where every candidate was a non-match. A value object: built once, never changed.
+- **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason, and the rival stores where no candidate was found apart from those where every candidate was a non-match. It also counts the decided candidates, the dropped ones included, to measure what each private product costs. A value object: built once, never changed.
 - **Private product's matches** *(ours)*: every connection, pending suggestion and rejected pair of one private product, across all runs and reviews. The aggregate that protects the rules on how matches change, saved through the match registry.
 - **Match registry** *(ours)*: the record of every connection and suggestion, with their reasons, and the rules that govern them. Saved through a repository.
 - **Match review** *(ours)*: reviewers accept or reject pending suggestions, and check connections: the audit sample and doubtful manual connections. Their decisions become labelled data.

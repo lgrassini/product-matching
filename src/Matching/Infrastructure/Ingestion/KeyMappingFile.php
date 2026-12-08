@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Infrastructure\Ingestion;
 
-use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Matching\Infrastructure\Configuration\TrustLevelName;
 
 /**
  * Reads the key mapping from the ingestion configuration file, a PHP file returning an array.
@@ -31,12 +31,7 @@ final class KeyMappingFile
 
         $gtinTrustByKey = [];
         foreach ($trustByKey as $key => $trust) {
-            $gtinTrustByKey[(string) $key] = match ($trust) {
-                'explicit' => TrustLevel::Explicit,
-                'source-derived' => TrustLevel::SourceDerived,
-                'inferred' => TrustLevel::Inferred,
-                default => throw new \UnexpectedValueException(sprintf('%s: unknown trust level for %s.', $path, $key)),
-            };
+            $gtinTrustByKey[(string) $key] = TrustLevelName::parse($trust, $path, (string) $key);
         }
 
         return new KeyMapping($brandKey, $gtinTrustByKey, $derivedFromRefMarker);

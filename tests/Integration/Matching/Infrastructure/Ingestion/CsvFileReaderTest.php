@@ -45,6 +45,27 @@ final class CsvFileReaderTest extends TestCase
         self::assertLessThan(2 * 1024 * 1024, memory_get_peak_usage() - $memoryBefore, 'Memory must not grow with the file.');
     }
 
+    public function testEachRowIsKeyedByTheByteOffsetWhereItStarts(): void
+    {
+        // The 14 real public rows, some with line breaks inside quoted fields. Reading the file again from each
+        // offset, without the code under test, must give back that same row.
+        $offsets = [];
+        foreach (new CsvFileReader(self::PUBLIC_FIXTURE, new SetAsideRows())->rows() as $offset => $row) {
+            $offsets[$offset] = $row['Code'];
+        }
+
+        $file = fopen(self::PUBLIC_FIXTURE, 'r');
+        self::assertIsResource($file);
+        $header = (array) fgetcsv($file, escape: '');
+        $codeColumn = array_search('Code', $header, true);
+        foreach ($offsets as $offset => $code) {
+            fseek($file, $offset);
+            self::assertSame($code, ((array) fgetcsv($file, escape: ''))[$codeColumn]);
+        }
+        fclose($file);
+        self::assertCount(14, $offsets);
+    }
+
     public function testARowWithInvalidBytesSplitAcrossTwoFieldsIsSetAside(): void
     {
         // Made up: "\xC3" ends one field and "\xA9" starts the next. Each field alone is not UTF-8,

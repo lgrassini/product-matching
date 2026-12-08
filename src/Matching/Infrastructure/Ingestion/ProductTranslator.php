@@ -27,8 +27,7 @@ use ProductMatching\Matching\Domain\Product\Variant;
  */
 final readonly class ProductTranslator
 {
-    private const array PRODUCT_COLUMNS = ['StoreID', 'Code', 'SubCode', 'Title', 'SubTitle', 'Attributes', 'CategoryTags'];
-    private const array PUBLIC_PRODUCT_COLUMNS = [...self::PRODUCT_COLUMNS, 'Active'];
+    private const array PRODUCT_COLUMNS = ['StoreID', 'Code', 'SubCode', 'Title', 'SubTitle', 'Attributes', 'CategoryTags', 'Active'];
     private const array REVIEW_SNAPSHOT_COLUMNS = ['Title', 'URL', 'PhotoURL', 'Price', 'Currency'];
 
     public function __construct(
@@ -43,7 +42,7 @@ final readonly class ProductTranslator
      */
     public function toPublicProduct(array $row): PublicProduct
     {
-        self::requireColumns($row, self::PUBLIC_PRODUCT_COLUMNS);
+        self::requireColumns($row, self::PRODUCT_COLUMNS);
         [$gtinClaims, $brand, $variant] = $this->featuresOf($row);
 
         return new PublicProduct(
@@ -91,6 +90,7 @@ final readonly class ProductTranslator
             new TitleTokens($row['Title']),
             $variant,
             new CategoryTags($row['CategoryTags']),
+            (int) $row['Active'] > 0,
         );
     }
 

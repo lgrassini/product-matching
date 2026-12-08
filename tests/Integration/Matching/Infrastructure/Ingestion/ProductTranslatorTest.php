@@ -101,9 +101,28 @@ final class ProductTranslatorTest extends TestCase
                 new TitleTokens('Short de football homme Island Bleu'),
                 null,
                 new CategoryTags("football|tenues d'entraînement|shorts|"),
+                true,
             ),
             self::translator()->toPrivateProduct($row),
         );
+    }
+
+    public function testAnInactivePrivateRowGivesAnInactivePrivateProduct(): void
+    {
+        // The real row of On CloudRunner 3, size 40 (private store 77210): no longer sold, Active is 0.
+        $row = [
+            'StoreID' => '77210',
+            'Code' => '7adcc285',
+            'SubCode' => '',
+            'Title' => 'Chaussures de running homme CloudRunner 3 Jaune et blanc',
+            'SubTitle' => '40',
+            'Attributes' => 'EAN=>07615537591216[|]REF=>0747512QJW40[|]#brand#=>ON RUNNING[|]'
+                . '#shipping_informed_date#=>2026-10-15[|]#crawl_date#=>2026-10-15 19:19:59[|]',
+            'CategoryTags' => 'bons plans toute la sélection|bons plans sports|bons plans running & trail|',
+            'Active' => '0',
+        ];
+
+        self::assertFalse(self::translator()->toPrivateProduct($row)->active);
     }
 
     /**
