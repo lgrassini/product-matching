@@ -11,6 +11,7 @@ use ProductMatching\Matching\Domain\Product\CategoryTags;
 use ProductMatching\Matching\Domain\Product\Gtin;
 use ProductMatching\Matching\Domain\Product\GtinClaim;
 use ProductMatching\Matching\Domain\Product\GtinClaims;
+use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TitleTokens;
@@ -47,6 +48,34 @@ final class ProductTranslatorTest extends TestCase
                 new CategoryTags('chaussures homme|randonn?e|merrell|'),
             ),
             self::translator()->toPublicProduct($row),
+        );
+    }
+
+    public function testEveryGtinOfAProductWithAnEanFromRefIsDerivedFromRef(): void
+    {
+        // The real row of SELECT football shorts (private store 77210): its EAN is REF 25061000FY's digits padded with zeros.
+        $row = [
+            'StoreID' => '77210',
+            'Code' => 'ec7cacf7',
+            'SubCode' => '',
+            'Title' => 'Short de football homme Island Bleu',
+            'SubTitle' => '',
+            'Attributes' => '#brand#=>SELECT[|]EAN=>00000025061000[|]EAN_FROM_REF=>25061000FY[|]REF=>25061000FY[|]'
+                . '#shipping_informed_date#=>2026-10-16[|]#crawl_date#=>2026-10-16 04:54:22[|]#requests_no#=>1[|]',
+            'CategoryTags' => "football|tenues d'entraînement|shorts|",
+            'Active' => '1',
+        ];
+
+        self::assertEquals(
+            new PrivateProduct(
+                new ProductIdentity('77210', 'ec7cacf7', ''),
+                new GtinClaims(new GtinClaim(new Gtin('00000025061000'), TrustLevel::DerivedFromRef, 'EAN')),
+                new Brand('SELECT'),
+                new TitleTokens('Short de football homme Island Bleu'),
+                null,
+                new CategoryTags("football|tenues d'entraînement|shorts|"),
+            ),
+            self::translator()->toPrivateProduct($row),
         );
     }
 
