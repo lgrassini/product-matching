@@ -27,6 +27,20 @@ final class GtinComparatorTest extends TestCase
     }
 
     /**
+     * Merrell MOAB 3 GTX, size 47: the agreement keeps the keys that stated the shared GTIN on each side, for the reviewer.
+     */
+    public function testASharedGtinKeepsTheClaimsThatStatedItOnEachSide(): void
+    {
+        $private = ProductBuilder::aProduct()->withGtin('00195021856962')->buildPrivate();
+        $public = ProductBuilder::aProduct()->withGtin('00195021856962', TrustLevel::Inferred, 'EAN_DEDUCTED')->buildPublic();
+
+        $evidence = (new GtinComparator())->compare($private, $public);
+
+        self::assertSame('EAN', $evidence->privateClaim?->provenance);
+        self::assertSame('EAN_DEDUCTED', $evidence->publicClaim?->provenance);
+    }
+
+    /**
      * Harbinger gloves: size XL in the private catalogue, size XS in store 28843, each with its own explicit EAN.
      */
     public function testGtinsWithNothingInCommonConflict(): void

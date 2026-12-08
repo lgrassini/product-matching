@@ -71,11 +71,12 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Candidate eligibility** *(ours)*: the domain rule that decides which public products may become candidates. Today: active products only.
 - **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
 - **Pass** *(ours)*: one candidate generator, a cheap lookup in the product index. Pass A finds public products with the same GTIN; pass B, the same brand and shared title tokens. Each pass returns at most K candidates per rival store.
+- **Candidate source** *(ours)*: the passes that found a candidate, e.g. "same GTIN". A product found by both passes names both.
 - **Candidate limit (K)** *(ours)*: the most candidates one pass keeps per rival store, at least 1. Injected configuration.
 - **Frequent-token cutoff** *(ours)*: the most public products of one brand in one store a title token may be found in before pass B skips it: a word that most products share, such as the brand name, no longer tells them apart. If every token a product shares is that frequent, the rarest ones are still used. At least 1. Injected configuration.
 - **Product index** *(ours)*: a lookup structure over standardised products, e.g. public products by GTIN, or by brand and title token, per store. It holds identities and features, never raw data, and can be rebuilt from the Catalogue.
 - **Indexing** *(ours)*: keeping the product indexes up to date as products are added, changed or become inactive. Indexing a product never starts a match.
-- **Matching method**: how a match was produced: manual, deterministic rule or automated decision.
+- **Matching method**: how a match was produced: manual, deterministic rule or automated decision. A deterministic rule decides from identifiers and fixed checks, without the score (e.g. a trusted GTIN agrees, or a brand conflict). An automated decision compares the score with the minimum score. The confidence rule that decides a pair sets its method; manual comes from match review.
 - **Reason**: a human-readable justification for a match.
 - **Policy version** *(ours)*: identifies the rules, thresholds and translator that produced a decision, so an old decision stays explainable after they change.
 - **Score** *(ours)*: how strongly the evidence supports a pair, from 0 to 1. It ranks suggestions and is compared with the minimum score.
@@ -92,11 +93,14 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 
 ## Outcomes
 
-- **Match**: links two product identities. It never merges their records.
+- **Match**: links two product identities. It never merges their records. Each match carries its match identity, method, reason, candidate source, evidence, score, matched at, policy version and review snapshot. In code, `ProductMatch`, because `match` is a PHP keyword.
 - **Match identity**: `(PrivateStoreID, PrivateCode, PrivateSubCode, PublicStoreID, PublicCode, PublicSubCode)`.
 - **Connection**: a confirmed match. High precision, very few false positives. Created manually, by a deterministic rule, or by an automated decision that meets the confidence policy.
 - **Suggestion**: a plausible, unconfirmed match for review. It carries both identities, method, reason, source, timestamps and enough public data to review it.
+- **Matched at** *(ours)*: when the matching service proposed a match, read from a clock.
+- **Review snapshot** *(ours)*: the public data a reviewer needs to judge a match, as the public store wrote it: title, URL, photo URL, price and currency. Read only for the public products that become matches, never kept in the product index.
 - **Suggestion limit**: the maximum number of suggestions per private product across the selected rival stores (normally 5–10).
+- **Matching run** *(ours)*: matching one private product once. Every match it proposes carries the private product's identity, the time of the run and the policy version.
 - **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason, and the rival stores where no candidate was found apart from those where every candidate was a non-match. A value object: built once, never changed.
 - **Private product's matches** *(ours)*: every connection, pending suggestion and rejected pair of one private product, across all runs and reviews. The aggregate that protects the rules on how matches change, saved through the match registry.
 - **Match registry** *(ours)*: the record of every connection and suggestion, with their reasons, and the rules that govern them. Saved through a repository.

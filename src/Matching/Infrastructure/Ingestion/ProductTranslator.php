@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Infrastructure\Ingestion;
 
+use ProductMatching\Matching\Domain\Decision\ReviewSnapshot;
 use ProductMatching\Matching\Domain\Product\Brand;
 use ProductMatching\Matching\Domain\Product\CategoryTags;
 use ProductMatching\Matching\Domain\Product\Gtin;
@@ -28,6 +29,7 @@ final readonly class ProductTranslator
 {
     private const array PRODUCT_COLUMNS = ['StoreID', 'Code', 'SubCode', 'Title', 'SubTitle', 'Attributes', 'CategoryTags'];
     private const array PUBLIC_PRODUCT_COLUMNS = [...self::PRODUCT_COLUMNS, 'Active'];
+    private const array REVIEW_SNAPSHOT_COLUMNS = ['Title', 'URL', 'PhotoURL', 'Price', 'Currency'];
 
     public function __construct(
         private AttributesParser $attributesParser,
@@ -52,6 +54,25 @@ final readonly class ProductTranslator
             $variant,
             new CategoryTags($row['CategoryTags']),
             (int) $row['Active'] > 0,
+        );
+    }
+
+    /**
+     * The public data a reviewer needs, as the store wrote it. PhotoURL holds the photo's hash, URL, width, height
+     * and size, joined by "=>"; only the URL is kept, or nothing if the field has another shape.
+     *
+     * @param array<string, string> $row
+     */
+    public function toReviewSnapshot(array $row): ReviewSnapshot
+    {
+        self::requireColumns($row, self::REVIEW_SNAPSHOT_COLUMNS);
+
+        return new ReviewSnapshot(
+            $row['Title'],
+            $row['URL'],
+            explode('=>', $row['PhotoURL'])[1] ?? '',
+            $row['Price'],
+            $row['Currency'],
         );
     }
 

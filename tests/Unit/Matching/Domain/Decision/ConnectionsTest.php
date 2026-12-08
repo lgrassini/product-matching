@@ -10,8 +10,10 @@ use ProductMatching\Matching\Domain\Decision\Connections;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
 use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
+use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Tests\Builder\DecidedCandidateBuilder;
 use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class ConnectionsTest extends TestCase
@@ -33,8 +35,8 @@ final class ConnectionsTest extends TestCase
     {
         // The two real TYR cap listings of store 28843: equivalent offers, so both may be connected. Threshold 0.8.
         $cap = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('Tyr');
-        $latexCap = new DecidedCandidate($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees'), new Score(0.9));
-        $solidCap = new DecidedCandidate($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees'), new Score(0.85));
+        $latexCap = DecidedCandidateBuilder::decided($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9));
+        $solidCap = DecidedCandidateBuilder::decided($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.85));
 
         $connections = new Connections(new EquivalentOffers(new EquivalenceThreshold(0.8)), $latexCap, $solidCap);
 
@@ -43,9 +45,9 @@ final class ConnectionsTest extends TestCase
 
     private static function connection(string $code): DecidedCandidate
     {
-        return new DecidedCandidate(
+        return DecidedCandidateBuilder::decided(
             ProductBuilder::aProduct()->withIdentity('28349', $code)->buildPublic(),
-            PairDecision::connection('trusted GTIN agrees'),
+            PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule),
             new Score(0.9),
         );
     }

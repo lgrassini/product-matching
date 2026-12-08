@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Candidate\Candidate;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\CandidateSource;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
+use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
 use ProductMatching\Tests\Builder\ProductBuilder;
 
@@ -25,7 +28,19 @@ final class SameGtinPassTest extends TestCase
         $index->add($inOtherStore);
         $index->add($otherGtin);
 
-        self::assertEquals([$inRivalStore], (new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']));
+        self::assertEquals([$inRivalStore], self::publicProducts((new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349'])));
+    }
+
+    public function testItsCandidatesNameThisPassAsTheirSource(): void
+    {
+        // Buff DryFlx's EAN in store 28349.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withGtin('08428927369161')->buildPublic());
+
+        $candidates = (new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']);
+
+        self::assertEquals(new CandidateSource('same GTIN'), $candidates[0]->source);
     }
 
     public function testAProductSharingTwoGtinsTakesOneSlotOfTheLimit(): void
@@ -39,7 +54,7 @@ final class SameGtinPassTest extends TestCase
         $index->add($dryFlx);
         $index->add($polar);
 
-        self::assertEquals([$dryFlx, $polar], (new SameGtinPass($index, new CandidateLimit(2)))->candidatesFor($private, ['28349']));
+        self::assertEquals([$dryFlx, $polar], self::publicProducts((new SameGtinPass($index, new CandidateLimit(2)))->candidatesFor($private, ['28349'])));
     }
 
     public function testARestrictedCirculationNumberFindsNoCandidates(): void
@@ -50,5 +65,15 @@ final class SameGtinPassTest extends TestCase
         $index->add(ProductBuilder::aProduct()->withIdentity('28349', 'in-store-code')->withGtin('02050002999176')->buildPublic());
 
         self::assertSame([], (new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']));
+    }
+
+    /**
+     * @param list<Candidate> $candidates
+     *
+     * @return list<PublicProduct>
+     */
+    private static function publicProducts(array $candidates): array
+    {
+        return array_map(static fn (Candidate $candidate): PublicProduct => $candidate->publicProduct, $candidates);
     }
 }

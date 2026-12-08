@@ -6,18 +6,20 @@ namespace ProductMatching\Matching\Domain\Decision;
 
 /**
  * The result of one matching run for one private product: its new connections and its ranked suggestions,
- * each with a reason. Non-matches are dropped. For a rival store with neither, it tells whether no candidate was found
- * or every candidate was a non-match. Built once, never changed.
+ * each linking the private product to a public product, with a reason. Non-matches are dropped. For a rival store
+ * with neither, it tells whether no candidate was found or every candidate was a non-match. Built once, never changed.
  */
 final readonly class MatchingOutcome
 {
     /**
+     * @param list<ProductMatch> $connections
+     * @param list<ProductMatch> $suggestions
      * @param list<string> $rivalStoresWithoutCandidates
      * @param list<string> $rivalStoresWithOnlyNonMatches
      */
     private function __construct(
-        private Connections $connections,
-        private Suggestions $suggestions,
+        private array $connections,
+        private array $suggestions,
         private array $rivalStoresWithoutCandidates,
         private array $rivalStoresWithOnlyNonMatches,
     ) {
@@ -27,6 +29,7 @@ final readonly class MatchingOutcome
      * @param list<string> $rivalStoreIds
      */
     public static function of(
+        MatchingRun $run,
         SuggestionLimit $suggestionLimit,
         EquivalentOffers $equivalentOffers,
         array $rivalStoreIds,
@@ -60,27 +63,27 @@ final readonly class MatchingOutcome
         }
 
         return new self(
-            new Connections($equivalentOffers, ...$connections),
-            new Suggestions($suggestionLimit, ...$suggestions),
+            array_map($run->match(...), (new Connections($equivalentOffers, ...$connections))->toList()),
+            array_map($run->match(...), (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
             $withoutCandidates,
             $withOnlyNonMatches,
         );
     }
 
     /**
-     * @return list<DecidedCandidate>
+     * @return list<ProductMatch>
      */
     public function connections(): array
     {
-        return $this->connections->toList();
+        return $this->connections;
     }
 
     /**
-     * @return list<DecidedCandidate>
+     * @return list<ProductMatch>
      */
     public function suggestions(): array
     {
-        return $this->suggestions->toList();
+        return $this->suggestions;
     }
 
     /**

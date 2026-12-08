@@ -6,7 +6,6 @@ namespace ProductMatching\Matching\Domain\Candidate;
 
 use ProductMatching\Matching\Domain\Product\Brand;
 use ProductMatching\Matching\Domain\Product\PrivateProduct;
-use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
  * Pass B: the public products of the same brand that share title tokens with the private product, ranked by how many
@@ -17,6 +16,8 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
  */
 final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 {
+    private const string SOURCE = 'same brand and title tokens';
+
     public function __construct(
         private ProductIndex $index,
         private CandidateLimit $limit,
@@ -35,7 +36,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
     }
 
     /**
-     * @return list<PublicProduct>
+     * @return list<Candidate>
      */
     private function rankedInStore(PrivateProduct $product, string $storeId): array
     {
@@ -56,7 +57,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
         arsort($sharedTokens);
 
         return array_map(
-            static fn (string $key): PublicProduct => $products[$key],
+            static fn (string $key): Candidate => new Candidate($products[$key], new CandidateSource(self::SOURCE)),
             array_keys($sharedTokens),
         );
     }

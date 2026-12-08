@@ -15,6 +15,7 @@ use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
 use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Tests\Builder\GtinAgreement;
 
 final class WeightedScorerTest extends TestCase
 {
@@ -40,7 +41,7 @@ final class WeightedScorerTest extends TestCase
         // (4 × 1 + 2 × 1 + 3 × 0.5 + 1 × 0) / (4 + 2 + 3 + 1) = 7.5 / 10
         yield 'every kind known' => [
             new PairEvidence(
-                GtinEvidence::agree(TrustLevel::Explicit),
+                GtinAgreement::at(TrustLevel::Explicit),
                 BrandEvidence::agree(),
                 new TitleEvidence(0.5),
                 new CategoryEvidence(0.0),
