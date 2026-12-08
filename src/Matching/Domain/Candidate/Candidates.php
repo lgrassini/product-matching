@@ -6,6 +6,7 @@ namespace ProductMatching\Matching\Domain\Candidate;
 
 /**
  * The candidates of one private product: the union of every pass, each public product once, in the order found.
+ * A public product found by several passes names them all as its source.
  */
 final readonly class Candidates
 {
@@ -16,7 +17,8 @@ final readonly class Candidates
     {
         $unique = [];
         foreach ($found as $candidate) {
-            $unique[$candidate->publicProduct->identity->key()] ??= $candidate;
+            $key = $candidate->publicProduct->identity->key();
+            $unique[$key] = isset($unique[$key]) ? $unique[$key]->alsoFoundBy($candidate->source) : $candidate;
         }
 
         $this->candidates = array_values($unique);

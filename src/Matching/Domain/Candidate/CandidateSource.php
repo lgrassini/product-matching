@@ -16,4 +16,9 @@ final readonly class CandidateSource
     {
         $this->passes = array_values($passes);
     }
+
+    public function and(self $other): self
+    {
+        return new self(...$this->passes, ...$other->passes);
+    }
 }

@@ -16,4 +16,9 @@ final readonly class Candidate
         public CandidateSource $source,
     ) {
     }
+
+    public function alsoFoundBy(CandidateSource $source): self
+    {
+        return new self($this->publicProduct, $this->source->and($source));
+    }
 }
