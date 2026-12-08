@@ -6,9 +6,11 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Decision\InvalidWeights;
 use ProductMatching\Matching\Domain\Decision\WeightedScorer;
 use ProductMatching\Matching\Domain\Evidence\BrandEvidence;
 use ProductMatching\Matching\Domain\Evidence\CategoryEvidence;
+use ProductMatching\Matching\Domain\Evidence\Evidence;
 use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
 use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
@@ -55,5 +57,28 @@ final class WeightedScorerTest extends TestCase
             ),
             0.5833,
         ];
+    }
+
+    /**
+     * @param array<class-string<Evidence>, float> $weights
+     */
+    #[DataProvider('invalidWeights')]
+    public function testWeightsMustBeGivenAndPositive(array $weights): void
+    {
+        $this->expectException(InvalidWeights::class);
+
+        new WeightedScorer($weights);
+    }
+
+    /**
+     * Made-up weights.
+     *
+     * @return iterable<string, array{array<class-string<Evidence>, float>}>
+     */
+    public static function invalidWeights(): iterable
+    {
+        yield 'no weights' => [[]];
+        yield 'a zero weight' => [[TitleEvidence::class => 3.0, BrandEvidence::class => 0.0]];
+        yield 'a negative weight' => [[TitleEvidence::class => 3.0, BrandEvidence::class => -1.0]];
     }
 }

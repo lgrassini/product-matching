@@ -40,7 +40,7 @@ Each evidence kind has its own comparator, so a new kind is a new class.
 
 The decision has three stages. Connection, suggestion and non-match follow the match / possible match / non-match decision of record linkage [1]. All three are valid results, not errors. Each carries a human-readable reason.
 
-**The score.** A pair's score is the weighted average of its known evidence: an agreement counts 1, a conflict 0, title and category their similarity. Unknown evidence is left out, so a missing GTIN neither helps nor hurts. The weights are configuration, one per evidence kind. The score ranks suggestions and is compared with the minimum score.
+**The score.** A pair's score is the weighted average of its known evidence: an agreement counts 1, a conflict 0, title and category their similarity. Unknown evidence is left out, so a missing GTIN neither helps nor hurts. The weights are configuration: one positive weight per evidence kind. The score ranks suggestions and is compared with the minimum score.
 
 **Per pair: the confidence policy.** An ordered list of rules (Chain of Responsibility); the first rule that applies decides. A new rule is a new class.
 
