@@ -24,6 +24,6 @@ final class SameGtinPassTest extends TestCase
         $index->add($inOtherStore);
         $index->add($otherGtin);
 
-        self::assertEquals([$inRivalStore], (new SameGtinPass($index))->candidatesFor($private, ['28349']));
+        self::assertEquals([$inRivalStore], (new SameGtinPass($index, 10))->candidatesFor($private, ['28349']));
     }
 }
