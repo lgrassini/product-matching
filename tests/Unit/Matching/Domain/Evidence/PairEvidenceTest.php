@@ -16,13 +16,14 @@ use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
 use ProductMatching\Matching\Domain\Evidence\VariantComparator;
 use ProductMatching\Matching\Domain\Evidence\VariantEvidence;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Tests\Builder\GtinAgreement;
 use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class PairEvidenceTest extends TestCase
 {
     public function testEachPieceOfEvidenceIsFoundByItsKind(): void
     {
-        $gtin = GtinEvidence::agree(TrustLevel::Inferred);
+        $gtin = GtinAgreement::at(TrustLevel::Inferred);
         $brand = BrandEvidence::conflict();
         $title = new TitleEvidence(0.625);
 
@@ -59,6 +60,6 @@ final class PairEvidenceTest extends TestCase
     {
         $this->expectException(InvalidPairEvidence::class);
 
-        new PairEvidence(GtinEvidence::agree(TrustLevel::Explicit), GtinEvidence::conflict());
+        new PairEvidence(GtinAgreement::at(TrustLevel::Explicit), GtinEvidence::conflict());
     }
 }

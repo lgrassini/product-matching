@@ -21,6 +21,7 @@ use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
 use ProductMatching\Matching\Domain\Evidence\VariantEvidence;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Tests\Builder\GtinAgreement;
 
 final class ConfidencePolicyTest extends TestCase
 {
@@ -54,13 +55,13 @@ final class ConfidencePolicyTest extends TestCase
     {
         // 1. A hard contradiction wins over everything, even an explicit GTIN.
         yield 'brand conflict' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::Explicit), BrandEvidence::conflict(), VariantEvidence::agree(), 0.9),
+            self::evidence(GtinAgreement::at(TrustLevel::Explicit), BrandEvidence::conflict(), VariantEvidence::agree(), 0.9),
             0.9,
             PairDecision::nonMatch('brand conflict'),
         ];
         // Merrell MOAB 3 GTX: size 47 against 41.5, sharing an inferred EAN in store 28349.
         yield 'variant conflict' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::conflict(), 0.9),
+            self::evidence(GtinAgreement::at(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::conflict(), 0.9),
             0.9,
             PairDecision::nonMatch('variant conflict'),
         ];
@@ -79,34 +80,34 @@ final class ConfidencePolicyTest extends TestCase
 
         // 3. A trusted GTIN connects.
         yield 'explicit GTIN' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::Explicit), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),
+            self::evidence(GtinAgreement::at(TrustLevel::Explicit), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),
             0.7,
             PairDecision::connection('trusted GTIN agrees'),
         ];
         yield 'source-derived GTIN, the minimum trust' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::SourceDerived), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),
+            self::evidence(GtinAgreement::at(TrustLevel::SourceDerived), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),
             0.7,
             PairDecision::connection('trusted GTIN agrees'),
         ];
 
         // 4. A less trusted GTIN connects only with the brand and a similar title.
         yield 'inferred GTIN, brand and similar title' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::unknown(), 0.5),
+            self::evidence(GtinAgreement::at(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::unknown(), 0.5),
             0.8,
             PairDecision::connection('less trusted GTIN agrees, with the brand and a similar title'),
         ];
         yield 'inferred GTIN, unknown brand' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.9),
+            self::evidence(GtinAgreement::at(TrustLevel::Inferred), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.9),
             0.8,
             PairDecision::suggestion('score reaches the minimum'),
         ];
         yield 'inferred GTIN, dissimilar title' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::unknown(), 0.4),
+            self::evidence(GtinAgreement::at(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::unknown(), 0.4),
             0.7,
             PairDecision::suggestion('score reaches the minimum'),
         ];
         yield 'GTIN derived from REF never connects' => [
-            self::evidence(GtinEvidence::agree(TrustLevel::DerivedFromRef), BrandEvidence::agree(), VariantEvidence::agree(), 1.0),
+            self::evidence(GtinAgreement::at(TrustLevel::DerivedFromRef), BrandEvidence::agree(), VariantEvidence::agree(), 1.0),
             0.9,
             PairDecision::suggestion('score reaches the minimum'),
         ];

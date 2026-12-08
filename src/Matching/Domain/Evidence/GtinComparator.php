@@ -6,7 +6,6 @@ namespace ProductMatching\Matching\Domain\Evidence;
 
 use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
-use ProductMatching\Matching\Domain\Product\TrustLevel;
 
 /**
  * Compares the GTINs of a pair. A shared GTIN agrees, with the lower trust of the two claims;
@@ -26,16 +25,11 @@ final readonly class GtinComparator implements Comparator
         foreach ($privateClaims as $privateClaim) {
             foreach ($publicClaims as $publicClaim) {
                 if ($privateClaim->gtin->value === $publicClaim->gtin->value) {
-                    return GtinEvidence::agree(self::lowerOf($privateClaim->trustLevel, $publicClaim->trustLevel));
+                    return GtinEvidence::agree($privateClaim, $publicClaim);
                 }
             }
         }
 
         return GtinEvidence::conflict();
-    }
-
-    private static function lowerOf(TrustLevel $one, TrustLevel $other): TrustLevel
-    {
-        return $one->isAtLeast($other) ? $other : $one;
     }
 }
