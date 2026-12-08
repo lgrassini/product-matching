@@ -20,6 +20,7 @@ use ProductMatching\Matching\Domain\Product\Variant;
 use ProductMatching\Matching\Infrastructure\Ingestion\AttributesParser;
 use ProductMatching\Matching\Infrastructure\Ingestion\KeyMapping;
 use ProductMatching\Matching\Infrastructure\Ingestion\ProductTranslator;
+use ProductMatching\Matching\Infrastructure\Ingestion\Vocabulary;
 
 final class ProductTranslatorTest extends TestCase
 {
@@ -123,6 +124,43 @@ final class ProductTranslatorTest extends TestCase
     }
 
     /**
+     * @param array<string, string> $changes
+     */
+    #[DataProvider('aliases')]
+    public function testTheVocabularyRewritesKnownBrandAndVariantSpellings(array $changes, PublicProduct $expected): void
+    {
+        self::assertEquals($expected, self::translator()->toPublicProduct([...self::merrellRow(), ...$changes]));
+    }
+
+    /**
+     * Real spellings from the sample, each put on the Merrell row. Private products spell the brand "HOKA ONE ONE";
+     * about one public Hoka product in seven says only "Hoka". "Unique" and "Taille Unique" are public one-size spellings.
+     *
+     * @return iterable<string, array{array<string, string>, PublicProduct}>
+     */
+    public static function aliases(): iterable
+    {
+        $gtin = new GtinClaims(new GtinClaim(new Gtin('00195021856962'), TrustLevel::Inferred, 'EAN_DEDUCTED'));
+
+        yield 'brand alias' => [
+            ['Attributes' => 'EAN_DEDUCTED=>00195021856962[|]#brand#=>Hoka[|]'],
+            self::merrell($gtin, new Brand('Hoka One One'), new Variant('47')),
+        ];
+        yield 'brand alias in another case' => [
+            ['Attributes' => 'EAN_DEDUCTED=>00195021856962[|]#brand#=>HOKA[|]'],
+            self::merrell($gtin, new Brand('Hoka One One'), new Variant('47')),
+        ];
+        yield 'variant alias' => [
+            ['SubTitle' => 'Unique'],
+            self::merrell($gtin, new Brand('Merrell'), new Variant('TU')),
+        ];
+        yield 'variant alias of several words' => [
+            ['SubTitle' => 'Taille Unique'],
+            self::merrell($gtin, new Brand('Merrell'), new Variant('TU')),
+        ];
+    }
+
+    /**
      * @return array<string, string>
      */
     private static function merrellRow(): array
@@ -152,13 +190,14 @@ final class ProductTranslatorTest extends TestCase
     }
 
     /**
-     * Made-up mapping for this test; the full mapping comes from configuration.
+     * Made-up mapping and vocabulary for this test; the full ones come from configuration.
      */
     private static function translator(): ProductTranslator
     {
         return new ProductTranslator(
             new AttributesParser(),
             new KeyMapping('#brand#', ['EAN' => TrustLevel::Explicit, 'EAN_DEDUCTED' => TrustLevel::Inferred], 'EAN_FROM_REF'),
+            new Vocabulary(['Hoka' => 'Hoka One One'], ['Unique' => 'TU', 'Taille Unique' => 'TU']),
         );
     }
 }
