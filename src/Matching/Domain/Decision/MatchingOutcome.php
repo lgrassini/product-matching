@@ -7,7 +7,8 @@ namespace ProductMatching\Matching\Domain\Decision;
 /**
  * The result of one matching run for one private product: its new connections and its ranked suggestions,
  * each linking the private product to a public product, with a reason. Non-matches are dropped. For a rival store
- * with neither, it tells whether no candidate was found or every candidate was a non-match. Built once, never changed.
+ * with neither, it tells whether no candidate was found or every candidate was a non-match. It also counts the decided
+ * candidates, to measure what each private product costs. Built once, never changed.
  */
 final readonly class MatchingOutcome
 {
@@ -22,6 +23,7 @@ final readonly class MatchingOutcome
         private array $suggestions,
         private array $rivalStoresWithoutCandidates,
         private array $rivalStoresWithOnlyNonMatches,
+        private int $decidedCandidateCount,
     ) {
     }
 
@@ -67,6 +69,7 @@ final readonly class MatchingOutcome
             array_map($run->match(...), (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
             $withoutCandidates,
             $withOnlyNonMatches,
+            count($decided),
         );
     }
 
@@ -100,5 +103,13 @@ final readonly class MatchingOutcome
     public function rivalStoresWithOnlyNonMatches(): array
     {
         return $this->rivalStoresWithOnlyNonMatches;
+    }
+
+    /**
+     * How many candidates were decided for this private product, the ones dropped included.
+     */
+    public function decidedCandidateCount(): int
+    {
+        return $this->decidedCandidateCount;
     }
 }
