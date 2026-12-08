@@ -12,7 +12,6 @@ use ProductMatching\Matching\Domain\Decision\PolicyVersion;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Evidence\Evidence;
-use ProductMatching\Matching\Domain\Product\TrustLevel;
 
 /**
  * Reads the thresholds and limits from the 'matching' section of the matching configuration file,
@@ -34,7 +33,7 @@ final class MatchingConfigurationFile
             new FrequentTokenCutoff(self::int($path, $section, 'frequent_token_cutoff')),
             self::weights($path, $section),
             new Score(self::float($path, $section, 'minimum_score')),
-            self::trust($path, $section),
+            TrustLevelName::parse($section['minimum_trust'] ?? null, $path, 'minimum_trust'),
             new MinimumTitleSimilarity(self::float($path, $section, 'minimum_title_similarity')),
             new EquivalenceThreshold(self::float($path, $section, 'equivalence_threshold')),
             new SuggestionLimit(self::int($path, $section, 'suggestion_limit')),
@@ -72,19 +71,6 @@ final class MatchingConfigurationFile
         return is_string($section[$key] ?? null)
             ? $section[$key]
             : throw new \UnexpectedValueException(sprintf('%s: %s must be text.', $path, $key));
-    }
-
-    /**
-     * @param array<mixed> $section
-     */
-    private static function trust(string $path, array $section): TrustLevel
-    {
-        return match ($section['minimum_trust'] ?? null) {
-            'explicit' => TrustLevel::Explicit,
-            'source-derived' => TrustLevel::SourceDerived,
-            'inferred' => TrustLevel::Inferred,
-            default => throw new \UnexpectedValueException(sprintf('%s: unknown minimum_trust.', $path)),
-        };
     }
 
     /**
