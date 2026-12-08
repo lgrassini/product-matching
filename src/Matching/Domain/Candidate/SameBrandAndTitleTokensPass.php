@@ -15,7 +15,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 {
     public function __construct(
         private ProductIndex $index,
-        private int $k,
+        private CandidateLimit $limit,
     ) {
     }
 
@@ -23,7 +23,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
     {
         $candidates = [];
         foreach ($rivalStoreIds as $storeId) {
-            array_push($candidates, ...array_slice($this->rankedInStore($product, $storeId), 0, $this->k));
+            array_push($candidates, ...array_slice($this->rankedInStore($product, $storeId), 0, $this->limit->value));
         }
 
         return $candidates;

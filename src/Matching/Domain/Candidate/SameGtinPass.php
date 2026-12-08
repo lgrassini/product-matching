@@ -15,7 +15,7 @@ final readonly class SameGtinPass implements CandidateGenerator
 {
     public function __construct(
         private ProductIndex $index,
-        private int $k,
+        private CandidateLimit $limit,
     ) {
     }
 
@@ -27,7 +27,7 @@ final readonly class SameGtinPass implements CandidateGenerator
             foreach ($product->gtinClaims->withoutRestrictedCirculationNumbers() as $claim) {
                 array_push($inStore, ...$this->index->withGtin($storeId, $claim->gtin));
             }
-            array_push($candidates, ...array_slice($inStore, 0, $this->k));
+            array_push($candidates, ...array_slice($inStore, 0, $this->limit->value));
         }
 
         return $candidates;

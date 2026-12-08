@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
 use ProductMatching\Tests\Builder\ProductBuilder;
@@ -25,6 +26,6 @@ final class SameBrandAndTitleTokensPassTest extends TestCase
         $index->add($otherBrand);
 
         // Polar shares "buff", "polar", "solid" and "black"; DryFlx shares only "buff".
-        self::assertEquals([$polar, $dryFlx], (new SameBrandAndTitleTokensPass($index, 10))->candidatesFor($private, ['28349']));
+        self::assertEquals([$polar, $dryFlx], (new SameBrandAndTitleTokensPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']));
     }
 }

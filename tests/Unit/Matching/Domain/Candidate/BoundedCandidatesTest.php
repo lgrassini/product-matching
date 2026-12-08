@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
@@ -26,7 +27,7 @@ final class BoundedCandidatesTest extends TestCase
         }
         $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff DryFlx Grey')->buildPrivate();
 
-        self::assertCount(5, (new SameGtinPass($index, 5))->candidatesFor($private, ['28349']));
-        self::assertCount(5, (new SameBrandAndTitleTokensPass($index, 5))->candidatesFor($private, ['28349']));
+        self::assertCount(5, (new SameGtinPass($index, new CandidateLimit(5)))->candidatesFor($private, ['28349']));
+        self::assertCount(5, (new SameBrandAndTitleTokensPass($index, new CandidateLimit(5)))->candidatesFor($private, ['28349']));
     }
 }
