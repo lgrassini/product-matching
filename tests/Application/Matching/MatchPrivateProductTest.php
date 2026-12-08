@@ -7,6 +7,7 @@ namespace ProductMatching\Tests\Application\Matching;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Application\MatchPrivateProduct;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\CandidateSource;
 use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
@@ -63,6 +64,19 @@ final class MatchPrivateProductTest extends TestCase
             [new ProductIdentity('28843', 'buff-polar', ''), PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision), 13 / 21],
             $outcome->suggestions(),
         );
+    }
+
+    public function testEachMatchCarriesThePassesThatFoundItAndItsEvidence(): void
+    {
+        // Real Buff Polar title and EAN from store 28349; the private title and the public EAN's key are made up.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161', TrustLevel::SourceDerived, 'GOOGLE_EAN')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+
+        $connection = self::matchPrivateProduct($index)->match($private, ['28349'])->connections()[0];
+
+        self::assertEquals(new CandidateSource('same GTIN', 'same brand and title tokens'), $connection->source);
+        self::assertSame('GOOGLE_EAN', $connection->evidence->get(GtinEvidence::class)->publicClaim?->provenance);
     }
 
     public function testARivalStoreWithNoCandidatesIsReportedApartFromOneWithOnlyNonMatches(): void
