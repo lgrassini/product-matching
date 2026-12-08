@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Integration\Matching\Infrastructure\Ingestion;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Infrastructure\Ingestion\CsvFileReader;
+use ProductMatching\Matching\Infrastructure\Ingestion\SetAsideRows;
 
 final class CsvFileReaderTest extends TestCase
 {
@@ -33,7 +34,7 @@ final class CsvFileReaderTest extends TestCase
         $memoryBefore = memory_get_usage();
         $rows = 0;
         $lastCode = '';
-        foreach (new CsvFileReader($this->largeFile)->rows() as $row) {
+        foreach (new CsvFileReader($this->largeFile, new SetAsideRows())->rows() as $row) {
             ++$rows;
             $lastCode = $row['Code'];
         }

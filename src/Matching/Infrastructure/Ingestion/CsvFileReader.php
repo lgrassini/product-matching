@@ -7,11 +7,14 @@ namespace ProductMatching\Matching\Infrastructure\Ingestion;
 /**
  * Reads a CSV file with a header line, one row at a time, so memory never grows with the file.
  * Quoted fields may hold commas and line breaks. Backslashes are plain characters, not escapes.
+ * A row that cannot be read (a wrong number of fields, or text that is not UTF-8) is set aside, and reading continues.
  */
 final readonly class CsvFileReader
 {
-    public function __construct(private string $path)
-    {
+    public function __construct(
+        private string $path,
+        private SetAsideRows $setAsideRows,
+    ) {
     }
 
     /**
@@ -27,7 +30,13 @@ final readonly class CsvFileReader
         try {
             $header = $this->fields($file);
             while ($header !== null && ($fields = $this->fields($file)) !== null) {
-                yield array_combine($header, $fields);
+                if (count($fields) !== count($header)) {
+                    $this->setAsideRows->add(SetAsideReason::WrongNumberOfFields);
+                } elseif (!mb_check_encoding(implode('', $fields), 'UTF-8')) {
+                    $this->setAsideRows->add(SetAsideReason::UnreadableEncoding);
+                } else {
+                    yield array_combine($header, $fields);
+                }
             }
         } finally {
             fclose($file);
