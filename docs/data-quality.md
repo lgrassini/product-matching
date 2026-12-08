@@ -47,6 +47,17 @@ Raw product data is inconsistent across stores: the same brand is spelled differ
 - **Active status**: carried into the domain as active (`Active` above 0) or inactive. Excluding inactive products is a matching rule, not a sanitization one: the candidate eligibility rule in the domain, which the reader asks.
 - **Set-aside rows**: a row is set aside only when it cannot become a product: its identity is missing or invalid, or the row cannot be read (wrong number of fields, unreadable encoding). Bad content does not set a row aside: an invalid GTIN, a malformed attribute or a missing brand is dropped, and the product continues without it. Set-aside rows are counted by reason. A file without a column the translator reads is not set aside row by row: the whole file is wrong, so the run stops with an error instead of producing wrong products. In production they are also kept with their reason, so they can be inspected and replayed once the cause is fixed (designed only).
 
+## Vocabulary (designed only)
+
+In production, the alias table of the prototype (`config/ingestion.php`) becomes the Vocabulary component.
+
+- **Languages:** every alias belongs to a language, because the same letters mean different things. Spanish and Portuguese write letter sizes as `P` (pequeño), `M`, `G` (grande) and `GG` or `XG`, aliases of `S`, `M`, `L` and `XL`; but `P` can mean "petite" in English, and `G` means nothing in French. The translator picks the language from the store (its `CountryCode`, or the language detected in its titles) and applies only that language's aliases, plus the ones that hold in every language. A spelling with no alias in its language stays unknown, never a conflict.
+- **Title words across languages:** product-type and material words ("chaqueta", "veste" and "Jacke" mean jacket; "cuero" and "cuir" mean leather) are mapped to one canonical word before titles are compared, so "Chaqueta de Cuero" and "Leather Jacket" share words. Only this bounded set: a table of every title word would be too large to review, and ambiguous words ("basket" is a sneaker in French) would create false title agreements. Everything a table cannot cover is left to a multilingual title comparator (embeddings), added later as one more comparator ([D-017](decisions.md)).
+- **Scope:** a global table for public data, shared by every customer, with one section per language, and overrides per customer for private catalogues.
+- **Versioned:** the vocabulary version is part of the policy version, so an old decision stays explainable.
+- **Filled automatically:** two stores that list the same explicit GTIN with different spellings propose an alias. The same pairs with titles in two languages propose translations of title words: over many pairs, "chaqueta" keeps lining up with "jacket". An LLM can also normalise each distinct spelling once, offline (the sample has about 72,000 distinct public SubTitles for 1.7 million rows). Match review approves the proposals.
+- **Monitored:** quality monitoring tracks the share of unknown variants and brands, and of cross-language pairs left as suggestions, per store and language, which shows where aliases are missing.
+
 ## Scope for the time budget
 
 Implemented:
