@@ -31,12 +31,13 @@ final readonly class ProductBuilder
         private TitleTokens $titleTokens,
         private ?Variant $variant,
         private CategoryTags $categoryTags,
+        private bool $active,
     ) {
     }
 
     public static function aProduct(): self
     {
-        return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'), new TitleTokens(''), null, new CategoryTags(''));
+        return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'), new TitleTokens(''), null, new CategoryTags(''), true);
     }
 
     public function withIdentity(string $storeId, string $code): self
@@ -48,6 +49,7 @@ final readonly class ProductBuilder
             $this->titleTokens,
             $this->variant,
             $this->categoryTags,
+            $this->active,
         );
     }
 
@@ -60,22 +62,23 @@ final readonly class ProductBuilder
             $this->titleTokens,
             $this->variant,
             $this->categoryTags,
+            $this->active,
         );
     }
 
     public function withBrand(string $brand): self
     {
-        return new self($this->identity, $this->gtinClaims, new Brand($brand), $this->titleTokens, $this->variant, $this->categoryTags);
+        return new self($this->identity, $this->gtinClaims, new Brand($brand), $this->titleTokens, $this->variant, $this->categoryTags, $this->active);
     }
 
     public function withoutBrand(): self
     {
-        return new self($this->identity, $this->gtinClaims, null, $this->titleTokens, $this->variant, $this->categoryTags);
+        return new self($this->identity, $this->gtinClaims, null, $this->titleTokens, $this->variant, $this->categoryTags, $this->active);
     }
 
     public function withTitle(string $title): self
     {
-        return new self($this->identity, $this->gtinClaims, $this->brand, new TitleTokens($title), $this->variant, $this->categoryTags);
+        return new self($this->identity, $this->gtinClaims, $this->brand, new TitleTokens($title), $this->variant, $this->categoryTags, $this->active);
     }
 
     public function withCategoryTags(string $categoryTags): self
@@ -87,12 +90,18 @@ final readonly class ProductBuilder
             $this->titleTokens,
             $this->variant,
             new CategoryTags($categoryTags),
+            $this->active,
         );
     }
 
     public function withVariant(string $variant): self
     {
-        return new self($this->identity, $this->gtinClaims, $this->brand, $this->titleTokens, new Variant($variant), $this->categoryTags);
+        return new self($this->identity, $this->gtinClaims, $this->brand, $this->titleTokens, new Variant($variant), $this->categoryTags, $this->active);
+    }
+
+    public function inactive(): self
+    {
+        return new self($this->identity, $this->gtinClaims, $this->brand, $this->titleTokens, $this->variant, $this->categoryTags, false);
     }
 
     public function buildPrivate(): PrivateProduct
@@ -116,6 +125,7 @@ final readonly class ProductBuilder
             $this->titleTokens,
             $this->variant,
             $this->categoryTags,
+            $this->active,
         );
     }
 }
