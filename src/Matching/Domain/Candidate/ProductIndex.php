@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Domain\Candidate;
 
+use ProductMatching\Matching\Domain\Product\Brand;
 use ProductMatching\Matching\Domain\Product\Gtin;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
@@ -18,4 +19,9 @@ interface ProductIndex
      * @return list<PublicProduct>
      */
     public function withGtin(string $storeId, Gtin $gtin): array;
+
+    /**
+     * @return list<PublicProduct>
+     */
+    public function withBrandAndTitleToken(string $storeId, Brand $brand, string $token): array;
 }
