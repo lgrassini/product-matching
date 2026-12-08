@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Infrastructure\Ingestion;
 
+use ProductMatching\Matching\Domain\Candidate\CandidateEligibility;
 use ProductMatching\Matching\Domain\Product\InvalidProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
  * Streams the rows of a file into products through the translator. A row whose identity is missing or invalid
- * is set aside, and reading continues.
+ * is set aside, and reading continues. Only public products the candidate eligibility rule accepts are read.
  */
 final readonly class ProductFileReader
 {
@@ -17,6 +18,7 @@ final readonly class ProductFileReader
         private CsvFileReader $csvFileReader,
         private ProductTranslator $translator,
         private SetAsideRows $setAsideRows,
+        private CandidateEligibility $candidateEligibility,
     ) {
     }
 
@@ -33,7 +35,9 @@ final readonly class ProductFileReader
                 continue;
             }
 
-            yield $product;
+            if ($this->candidateEligibility->isSatisfiedBy($product)) {
+                yield $product;
+            }
         }
     }
 }

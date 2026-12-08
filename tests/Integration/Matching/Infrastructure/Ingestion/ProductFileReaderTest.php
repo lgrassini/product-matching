@@ -55,6 +55,7 @@ final class ProductFileReaderTest extends TestCase
             new CsvFileReader($this->file, $setAsideRows),
             new ProductTranslator(new AttributesParser(), new KeyMapping('#brand#', ['EAN' => TrustLevel::Explicit], 'EAN_FROM_REF'), new Vocabulary([], [])),
             $setAsideRows,
+            new CandidateEligibility(),
         );
 
         $identities = array_map(
