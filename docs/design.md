@@ -2,18 +2,13 @@
 
 For each private product, find the matching products in the customer's rival stores. The result is either a **connection** (reliable, very few false positives) or a **suggestion** (plausible, needs review). Precision comes first.
 
-Domain terms are defined in the [glossary](glossary.md).
-
-## Documents
-
-- [Glossary](glossary.md): the ubiquitous language
-- [Data quality and sanitization](data-quality.md): risks, and how products are cleaned before matching
-- [Matching strategy](matching-strategy.md): candidate generation, evidence and decision rules
-- [Decisions](decisions.md): key decisions and the alternatives we discarded
+Domain terms are defined in the [glossary](glossary.md). The details are in [data quality](data-quality.md), the [matching strategy](matching-strategy.md) and the [decisions](decisions.md).
 
 ## Workflow components
 
 The workflow follows the classic record-linkage pipeline (references in the [matching strategy](matching-strategy.md)).
+
+![Product matching workflow components: coded in green, partly coded in amber, designed only in grey](product-matching-workflow.png)
 
 1. **Ingestion** (coded, minimal): readers stream raw records into private and public products, identified by `(StoreID, Code, SubCode)`. Raw values are kept.
 2. **Standardisation** (coded): the translator parses `Attributes` into typed evidence with provenance, validates GTINs, and normalises brand, title and variant. Words in variants and brands are translated through the alias table (component 11). A record it cannot translate is set aside with a reason.
@@ -35,16 +30,9 @@ The workflow follows the classic record-linkage pipeline (references in the [mat
     - **Public product becomes inactive:** expire its suggestions, deactivate its automatic connections and send its manual ones to match review. Match those private products again.
     - **New policy version:** a backfill matches again every private product with a missing connection.
     - **Private product becomes inactive:** its suggestions expire and it is not matched. What happens to its connections is an open question (README).
-11. **Vocabulary** (designed only; a configuration file in the prototype): the aliases that standardisation uses to translate words into the model's values, for variants ("Einheitsgröße", "Talla única" and "One Size" all mean one size) and brands ("Hoka" for "Hoka One One"). See [D-015](decisions.md).
-    - **Languages:** every alias belongs to a language, because the same letters mean different things. Spanish and Portuguese write letter sizes as `P` (pequeño), `M`, `G` (grande) and `GG` or `XG`, aliases of `S`, `M`, `L` and `XL`; but `P` can mean "petite" in English, and `G` means nothing in French. The translator picks the language from the store (its `CountryCode`, or the language detected in its titles) and applies only that language's aliases, plus the ones that hold in every language. A spelling with no alias in its language stays unknown, never a conflict.
-    - **Title words across languages:** product-type and material words ("chaqueta", "veste" and "Jacke" mean jacket; "cuero" and "cuir" mean leather) are mapped to one canonical word before titles are compared, so "Chaqueta de Cuero" and "Leather Jacket" share words. Only this bounded set: a table of every title word would be too large to review, and ambiguous words ("basket" is a sneaker in French) would create false title agreements. Everything a table cannot cover is left to a multilingual title comparator (embeddings), added later as one more comparator ([D-017](decisions.md)).
-    - **Scope:** a global table for public data, shared by every customer, with one section per language, and overrides per customer for private catalogues.
-    - **Versioned:** the vocabulary version is part of the policy version, so an old decision stays explainable.
-    - **Filled automatically:** two stores that list the same explicit GTIN with different spellings propose an alias. The same pairs with titles in two languages propose translations of title words: over many pairs, "chaqueta" keeps lining up with "jacket". An LLM can also normalise each distinct spelling once, offline (the sample has about 72,000 distinct public SubTitles for 1.7 million rows). Match review approves the proposals.
-    - **Monitored:** quality monitoring tracks the share of unknown variants and brands, and of cross-language pairs left as suggestions, per store and language, which shows where aliases are missing.
-    - **In the prototype:** a configuration file read by the translator, with the spellings seen in the sample.
+11. **Vocabulary** (designed only; a configuration file in the prototype): the aliases that standardisation uses to translate words into the model's values, for variants ("Einheitsgröße", "Talla única" and "One Size" all mean one size) and brands ("Hoka" for "Hoka One One"). Aliases belong to a language, the table is versioned with the policy version, and proposals are mined from GTIN agreements and approved in match review. Details in [data quality](data-quality.md), [D-015](decisions.md) and [D-017](decisions.md).
 
-The prototype codes components 1 to 6 for one private product, runnable from a CLI on the sample CSVs. The public file is streamed, not loaded ([D-008](decisions.md)). Then, if time allows, the suggestion transitions of component 7. What triggers them (review, re-matching) stays designed only.
+The prototype codes components 1 to 6, and the complete matches of component 7 (identities, method, reason, evidence, timestamp, policy version, review snapshot), runnable from a CLI on the sample CSVs. The public file is streamed, not loaded ([D-008](decisions.md)). The match registry, its suggestion transitions and what triggers them (review, re-matching) stay designed only.
 
 ## Bounded contexts
 
@@ -165,30 +153,18 @@ Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a sa
 
 ## Test plan
 
-The most important matching cases, each covered by a test:
+The matching cases that matter most, each covered by a test:
 
-- GTIN: EAN-13, UPC-12 and GTIN-14 forms of one code are equal; a bad check digit throws.
-- Explicit GTIN agrees → connection.
-- Only an inferred GTIN agrees → connection only with brand and title support, otherwise suggestion.
-- A GTIN derived from a REF agrees (`EAN_FROM_REF`) → never a connection, at most a suggestion.
-- Category overlap → changes the score, never creates a connection on its own.
-- GTIN conflict → never a connection.
-- Brand conflict or variant conflict → non-match, even if the GTIN agrees.
-- Equivalent offers of one product in one rival store (e.g. marketplace sellers) → all connections (application). Offers that are not all equivalent of each other → all suggestions (unit).
-- Two qualifying products in one rival store that differ from each other (e.g. two products sharing a wrong EAN) → both suggestions (ambiguity guard).
-- More suggestions than the limit across rival stores → only the top N kept.
-- Inactive public products → never candidates.
-- Rival store with a manual connection → connection untouched; only an equivalent offer of it can be added (designed only: the prototype starts with no existing connections).
-- Very frequent title token → skipped by pass B, so it does not blow up the candidate set; K bounds what is left.
-- Adding an automatic connection that is not an equivalent offer to a rival store that already has one → throws (the safety net).
-- Suggestion transitions: a pending suggestion can be accepted, rejected or expired; any other transition throws.
-- A suggestion for a rejected pair → dropped before the suggestion limit, so a lower-ranked suggestion takes its slot (designed only: it needs the match registry).
-- Score outside 0–1 → throws.
-- Unknown private product → the use case throws (designed only); no rival stores → empty outcome.
-- Rival store with no candidates vs one whose candidates are all non-matches → reported differently.
-- Row with an invalid GTIN → the product is kept without that GTIN; row with an invalid identity → set aside with a reason, and the run continues (integration).
-- Real rows from the sample files → expected connections and suggestions (acceptance).
-- A labelled set of tricky pairs → precision, recall and candidate recall (true pairs never proposed as candidates) do not drop when rules change (regression suite).
+- An explicit GTIN agrees → connection. Only an inferred GTIN agrees → connection only with brand and title support, otherwise suggestion. A GTIN derived from a REF → at most a suggestion.
+- A GTIN conflict → never a connection. A brand or variant conflict → non-match, even if the GTIN agrees.
+- Two qualifying products in one rival store → both suggestions, unless they are equivalent offers (e.g. marketplace sellers), which all stay connections.
+- More suggestions than the limit → only the top N kept. Category overlap only changes the score.
+- A very frequent title token is skipped, and K bounds each pass, so the candidate set stays bounded.
+- Inactive products are never matched nor candidates. A rival store with no candidates is reported apart from one with only non-matches.
+- A row with an invalid GTIN keeps its product without that GTIN; a row with an invalid identity is set aside and the run continues.
+- Real rows from the sample → the expected connections and suggestions (acceptance).
+
+Designed only: a labelled set of tricky pairs, so precision, recall and candidate recall do not drop when rules change.
 
 Tests follow the layers: unit (domain), application (in-memory adapters), integration (data source adapters), acceptance (CLI).
 

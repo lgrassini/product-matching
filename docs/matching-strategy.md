@@ -8,6 +8,8 @@ For the strategy to be reliable, products must be sanitized first: validated ide
 
 Guiding principle from the requirements: **precision for connections, uncertainty preserved in suggestions.**
 
+![Matching strategy: candidate generation, evidence per pair, ordered rules, then the ambiguity guard and the suggestion limit](matching-strategy.png)
+
 ## Generate candidates: multi-pass blocking (component 4)
 
 Comparing every pair is impossible at scale. Blocking [2] keeps only plausible pairs. The passes look up product indexes kept up to date by Indexing (component 3), which also counts how often each title token appears. The candidate set is the union of several cheap passes:
