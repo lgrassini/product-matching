@@ -152,7 +152,7 @@ How the information would be persisted. Persistence is out of the time budget.
 
 ## Candidate generation
 
-Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a same-brand, shared-title-token lookup. GTIN alone is not enough: about 86% of public products in the sample have no usable GTIN. Very frequent title tokens are skipped and each pass returns at most K candidates, so a lookup never degenerates into comparing against a whole store. Details are in the [matching strategy](matching-strategy.md).
+Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a same-brand, shared-title-token lookup. GTIN alone is not enough: about 86% of public products in the sample have no usable GTIN. Very frequent title tokens are skipped and each pass returns at most K candidates per rival store, so a lookup never degenerates into comparing against a whole store. Details are in the [matching strategy](matching-strategy.md).
 
 ## Trade-offs
 

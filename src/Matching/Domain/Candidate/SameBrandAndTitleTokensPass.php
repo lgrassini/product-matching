@@ -9,22 +9,31 @@ use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
- * Pass B: the public products of the same brand that share title tokens with the private product, in the rival stores,
- * ranked by how many tokens they share. A private product without a brand has no candidates from this pass.
+ * Pass B: the public products of the same brand that share title tokens with the private product, ranked by how many
+ * tokens they share, at most K per rival store. A private product without a brand has no candidates from this pass.
  */
 final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 {
     public function __construct(
         private ProductIndex $index,
+        private int $k,
     ) {
     }
 
+    public function candidatesFor(PrivateProduct $product, array $rivalStoreIds): array
+    {
+        $candidates = [];
+        foreach ($rivalStoreIds as $storeId) {
+            array_push($candidates, ...array_slice($this->rankedInStore($product, $storeId), 0, $this->k));
+        }
+
+        return $candidates;
+    }
+
     /**
-     * @param list<string> $rivalStoreIds
-     *
      * @return list<PublicProduct>
      */
-    public function candidatesFor(PrivateProduct $product, array $rivalStoreIds): array
+    private function rankedInStore(PrivateProduct $product, string $storeId): array
     {
         if ($product->brand === null) {
             return [];
@@ -32,13 +41,11 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 
         $products = [];
         $sharedTokens = [];
-        foreach ($rivalStoreIds as $storeId) {
-            foreach ($product->titleTokens->tokens as $token) {
-                foreach ($this->index->withBrandAndTitleToken($storeId, $product->brand, $token) as $candidate) {
-                    $key = self::keyOf($candidate->identity);
-                    $products[$key] = $candidate;
-                    $sharedTokens[$key] = ($sharedTokens[$key] ?? 0) + 1;
-                }
+        foreach ($product->titleTokens->tokens as $token) {
+            foreach ($this->index->withBrandAndTitleToken($storeId, $product->brand, $token) as $candidate) {
+                $key = self::keyOf($candidate->identity);
+                $products[$key] = $candidate;
+                $sharedTokens[$key] = ($sharedTokens[$key] ?? 0) + 1;
             }
         }
 

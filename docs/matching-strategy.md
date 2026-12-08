@@ -20,7 +20,7 @@ Each pass covers the other's blind spot. The sample data needs both: about 86% o
 Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded, and both are covered by tests:
 
 - Very frequent title tokens (e.g. "noir", "homme") are skipped.
-- Each pass returns at most K candidates.
+- Each pass returns at most K candidates per rival store, so one crowded store cannot push out the others.
 
 Without them, a lookup could degenerate into comparing against a whole store.
 
