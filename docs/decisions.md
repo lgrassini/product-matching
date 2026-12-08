@@ -46,6 +46,7 @@ Key design decisions, with the alternatives we discarded. New decisions are adde
 - **Discarded**: re-evaluating and overwriting all connections on every run.
 - **Why**: a person's decision is more trustworthy than an automatic one, and re-evaluating existing connections adds cost without adding coverage.
 - **Amended by D-012**: a store with a connection is no longer skipped. Existing connections are still never changed, but an equivalent offer of a connected product can be added.
+- **Prototype**: the input files hold no connections and the match registry is designed only, so a run starts with no existing connections. The existing-connections port is designed only.
 
 ## D-008 The prototype streams the public file once and keeps only plausible candidates in memory
 

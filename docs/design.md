@@ -69,7 +69,7 @@ bin/match          CLI entry point
 ```
 
 - **Domain**: the model and its rules. This includes the value objects (product identity, GTIN with provenance and trust, brand, variant, evidence, score, matching method, reason, match identity), connections and suggestions, and first-class collections (candidates, connections, suggestions). The matching strategy is built from injected parts: candidate generators, evidence comparators, the confidence policy and the ambiguity guard. The domain also defines driven ports (the product index, split into a writing side for indexing and a lookup side for candidate generation, rival stores, existing connections, clock) and its own domain exceptions.
-- **Application**: one use case, *match a private product*. It finds candidates through the ports, applies the strategy and returns connections and suggestions, each with a reason. For a rival store with neither, it says whether no candidate was found or every candidate was a non-match: the first points to candidate generation, the second to the rules and thresholds. An unknown private product throws; a private product with no rival stores gives an empty outcome.
+- **Application**: one use case, *match a private product*. It finds candidates through the ports, applies the strategy and returns connections and suggestions, each with a reason. For a rival store with neither, it says whether no candidate was found or every candidate was a non-match: the first points to candidate generation, the second to the rules and thresholds. An unknown private product throws; a private product with no rival stores gives an empty outcome. The prototype's use case takes the private product itself, as the command line streams it, so it never looks one up.
 - **Infrastructure**: the Anti-Corruption Layer, an in-memory public product index for the prototype, and the CLI. The Anti-Corruption Layer has two parts:
   - **Readers** fetch raw records from a data source: in the prototype the sample files, in production the Catalogue's stream of changes.
   - **The translator** turns one raw record into a private or public product, or sets it aside with a reason. It parses `Attributes` and builds the domain's value objects, so the domain's rules always apply.
@@ -125,7 +125,7 @@ Policies and ports:
 - **Candidate eligibility**: only active public products may become candidates. It is a domain specification; the streaming loader asks it instead of deciding itself.
 - **Existing connections are kept**: they are never changed or removed. In a rival store that already has a connection, only equivalent offers of a connected product can be added ([D-012](decisions.md)).
 - **Configuration**: thresholds, the minimum trust level for a connection, K, the frequent-token cutoff and the suggestion limit are injected, never constants.
-- **Ports**: the product index, with two sides: indexing writes to it (add, update or remove a product) and candidate generation looks it up (by GTIN, or by brand + title tokens). Then the rival stores of a customer, the existing connections and rejected pairs, and a clock for timestamps.
+- **Ports**: the product index, with two sides: indexing writes to it (add, update or remove a product) and candidate generation looks it up (by GTIN, or by brand + title tokens). Then the rival stores of a customer, the existing connections and rejected pairs, and a clock for timestamps. The prototype has only the product index: the other ports are designed only, because the command line passes the product and the rival stores, and the input files hold no connections.
 
 Decisions are not errors. The confidence policy produces valid results: connection, suggestion or non-match. Demoting ambiguous connections (the ambiguity guard) and dropping suggestions beyond the limit are also decisions.
 
@@ -184,7 +184,7 @@ The most important matching cases, each covered by a test:
 - Suggestion transitions: a pending suggestion can be accepted, rejected or expired; any other transition throws.
 - A suggestion for a rejected pair → dropped before the suggestion limit, so a lower-ranked suggestion takes its slot.
 - Score outside 0–1 → throws.
-- Unknown private product → the use case throws; no rival stores → empty outcome.
+- Unknown private product → the use case throws (designed only); no rival stores → empty outcome.
 - Rival store with no candidates vs one whose candidates are all non-matches → reported differently.
 - Row with an invalid GTIN → the product is kept without that GTIN; row with an invalid identity → set aside with a reason, and the run continues (integration).
 - Real rows from the sample files → expected connections and suggestions (acceptance).
