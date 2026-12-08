@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Domain\Decision;
 
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
-
 /**
  * The result of one matching run for one private product: its new connections and its ranked suggestions,
  * each linking the private product to a public product, with a reason. Non-matches are dropped. For a rival store with neither, it tells whether no candidate was found
@@ -31,9 +29,7 @@ final readonly class MatchingOutcome
      * @param list<string> $rivalStoreIds
      */
     public static function of(
-        ProductIdentity $privateIdentity,
-        \DateTimeImmutable $matchedAt,
-        PolicyVersion $policyVersion,
+        MatchingRun $run,
         SuggestionLimit $suggestionLimit,
         EquivalentOffers $equivalentOffers,
         array $rivalStoreIds,
@@ -67,8 +63,8 @@ final readonly class MatchingOutcome
         }
 
         return new self(
-            self::matches($privateIdentity, $matchedAt, $policyVersion, (new Connections($equivalentOffers, ...$connections))->toList()),
-            self::matches($privateIdentity, $matchedAt, $policyVersion, (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
+            array_map($run->match(...), (new Connections($equivalentOffers, ...$connections))->toList()),
+            array_map($run->match(...), (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
             $withoutCandidates,
             $withOnlyNonMatches,
         );
@@ -104,26 +100,5 @@ final readonly class MatchingOutcome
     public function rivalStoresWithOnlyNonMatches(): array
     {
         return $this->rivalStoresWithOnlyNonMatches;
-    }
-
-    /**
-     * @param list<DecidedCandidate> $decided
-     *
-     * @return list<ProductMatch>
-     */
-    private static function matches(ProductIdentity $privateIdentity, \DateTimeImmutable $matchedAt, PolicyVersion $policyVersion, array $decided): array
-    {
-        return array_map(
-            static fn (DecidedCandidate $candidate): ProductMatch => new ProductMatch(
-                new MatchIdentity($privateIdentity, $candidate->publicProduct->identity),
-                $candidate->decision,
-                $candidate->source,
-                $candidate->evidence,
-                $candidate->score,
-                $matchedAt,
-                $policyVersion,
-            ),
-            $decided,
-        );
     }
 }

@@ -100,6 +100,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Matched at** *(ours)*: when the matching service proposed a match, read from a clock.
 - **Review snapshot** *(ours)*: the public data a reviewer needs to judge a match, as the public store wrote it: title, URL, photo URL, price and currency. Read only for the public products that become matches, never kept in the product index.
 - **Suggestion limit**: the maximum number of suggestions per private product across the selected rival stores (normally 5–10).
+- **Matching run** *(ours)*: matching one private product once. Every match it proposes carries the private product's identity, the time of the run and the policy version.
 - **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason, and the rival stores where no candidate was found apart from those where every candidate was a non-match. A value object: built once, never changed.
 - **Private product's matches** *(ours)*: every connection, pending suggestion and rejected pair of one private product, across all runs and reviews. The aggregate that protects the rules on how matches change, saved through the match registry.
 - **Match registry** *(ours)*: the record of every connection and suggestion, with their reasons, and the rules that govern them. Saved through a repository.
