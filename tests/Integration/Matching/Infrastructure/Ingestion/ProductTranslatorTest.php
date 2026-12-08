@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Tests\Integration\Matching\Infrastructure\Ingestion;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Product\Brand;
 use ProductMatching\Matching\Domain\Product\CategoryTags;
@@ -46,6 +47,78 @@ final class ProductTranslatorTest extends TestCase
                 new CategoryTags('chaussures homme|randonn?e|merrell|'),
             ),
             self::translator()->toPublicProduct($row),
+        );
+    }
+
+    /**
+     * @param array<string, string> $changes
+     */
+    #[DataProvider('badContent')]
+    public function testBadContentIsDroppedAndTheProductIsKept(array $changes, PublicProduct $expected): void
+    {
+        self::assertEquals($expected, self::translator()->toPublicProduct([...self::merrellRow(), ...$changes]));
+    }
+
+    /**
+     * Real bad values from the sample, each put on the Merrell row.
+     *
+     * @return iterable<string, array{array<string, string>, PublicProduct}>
+     */
+    public static function badContent(): iterable
+    {
+        $gtin = new GtinClaims(new GtinClaim(new Gtin('00195021856962'), TrustLevel::Inferred, 'EAN_DEDUCTED'));
+        $brand = new Brand('Merrell');
+        $variant = new Variant('47');
+
+        // 51 public products carry this placeholder under EAN.
+        yield 'placeholder GTIN' => [
+            ['Attributes' => 'EAN=>00000000000000[|]#brand#=>Merrell[|]'],
+            self::merrell(new GtinClaims(), $brand, $variant),
+        ];
+        yield 'brand with no letters or digits' => [
+            ['Attributes' => 'EAN_DEDUCTED=>00195021856962[|]#brand#=>-[|]'],
+            self::merrell($gtin, null, $variant),
+        ];
+        yield 'empty SubTitle' => [
+            ['SubTitle' => ''],
+            self::merrell($gtin, $brand, null),
+        ];
+        yield 'SubTitle with no letters or digits' => [
+            ['SubTitle' => '| | |'],
+            self::merrell($gtin, $brand, null),
+        ];
+        yield 'entry without a key separator' => [
+            ['Attributes' => 'EAN_DEDUCTED=>00195021856962[|]Livraison offerte[|]#brand#=>Merrell[|]'],
+            self::merrell($gtin, $brand, $variant),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function merrellRow(): array
+    {
+        return [
+            'StoreID' => '28349',
+            'Code' => '165705',
+            'SubCode' => '165705-45',
+            'Title' => 'Merrell - MOAB 3 Gore-Tex',
+            'SubTitle' => '47',
+            'Attributes' => 'EAN_DEDUCTED=>00195021856962[|]#brand#=>Merrell[|]',
+            'CategoryTags' => 'chaussures homme|randonn?e|merrell|',
+            'Active' => '1',
+        ];
+    }
+
+    private static function merrell(GtinClaims $gtinClaims, ?Brand $brand, ?Variant $variant): PublicProduct
+    {
+        return new PublicProduct(
+            new ProductIdentity('28349', '165705', '165705-45'),
+            $gtinClaims,
+            $brand,
+            new TitleTokens('Merrell - MOAB 3 Gore-Tex'),
+            $variant,
+            new CategoryTags('chaussures homme|randonn?e|merrell|'),
         );
     }
 
