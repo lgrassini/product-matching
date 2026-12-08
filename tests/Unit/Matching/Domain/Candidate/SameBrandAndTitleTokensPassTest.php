@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
 use ProductMatching\Tests\Builder\ProductBuilder;
@@ -27,5 +28,24 @@ final class SameBrandAndTitleTokensPassTest extends TestCase
 
         // Polar shares "buff", "polar", "solid" and "black"; DryFlx shares only "buff".
         self::assertEquals([$polar, $dryFlx], (new SameBrandAndTitleTokensPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']));
+    }
+
+    public function testATokenFoundInMoreProductsOfTheBrandThanTheCutoffIsSkipped(): void
+    {
+        // Real titles: the private Moab Speed 2 in store 77210, and Merrell products of store 28349. In the first 600 MB
+        // of the public file, "moab" is in 495 of the 2,392 Merrell titles of that store. The cutoff of 3 is made up,
+        // so that four products are enough to make "moab" frequent here.
+        $private = ProductBuilder::aProduct()->withBrand('MERRELL')->withTitle('Chaussures de randonnée homme Moab Speed 2 Gtx gris')->buildPrivate();
+        $moabSpeed2 = ProductBuilder::aProduct()->withIdentity('28349', '159222-10')->withBrand('Merrell')->withTitle('Merrell - MOAB Speed 2 Gore-Tex')->buildPublic();
+        $index = new InMemoryProductIndex();
+        $index->add($moabSpeed2);
+        foreach (['165705-18', '165705-43', '165705-45'] as $code) {
+            $index->add(ProductBuilder::aProduct()->withIdentity('28349', $code)->withBrand('Merrell')->withTitle('Merrell - MOAB 3 Gore-Tex')->buildPublic());
+        }
+
+        $pass = new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(3));
+
+        // "moab", in four products, is skipped; the MOAB 3 shares nothing else, the MOAB Speed 2 still shares "speed" and "2".
+        self::assertEquals([$moabSpeed2], $pass->candidatesFor($private, ['28349']));
     }
 }
