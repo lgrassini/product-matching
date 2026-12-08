@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
+
+use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Candidate\Candidates;
+use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
+use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
+use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
+use ProductMatching\Tests\Builder\ProductBuilder;
+
+final class CandidatesTest extends TestCase
+{
+    public function testAPublicProductFoundByBothPassesIsOneCandidate(): void
+    {
+        // Real Buff titles and EAN from store 28349. The private title and K = 10 are made up.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $polar = ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic();
+        $dryFlx = ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic();
+
+        $index = new InMemoryProductIndex();
+        $index->add($polar);
+        $index->add($dryFlx);
+
+        // Pass A finds Polar; pass B finds Polar, then DryFlx.
+        $candidates = new Candidates(
+            ...(new SameGtinPass($index, 10))->candidatesFor($private, ['28349']),
+            ...(new SameBrandAndTitleTokensPass($index, 10))->candidatesFor($private, ['28349']),
+        );
+
+        self::assertEquals([$polar, $dryFlx], $candidates->toList());
+    }
+}
