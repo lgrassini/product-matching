@@ -6,6 +6,8 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
+use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
@@ -22,7 +24,7 @@ final class MatchingOutcomeTest extends TestCase
         $strongSuggestion = self::decided('28349', 'moab-45', PairDecision::suggestion('score reaches the minimum'), 0.7);
         $nonMatch = self::decided('28349', 'moab-44', PairDecision::nonMatch('score below the minimum'), 0.2);
 
-        $outcome = MatchingOutcome::of(new SuggestionLimit(1), ['28843', '28349'], $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
+        $outcome = MatchingOutcome::of(new SuggestionLimit(1), new EquivalentOffers(new EquivalenceThreshold(0.8)), ['28843', '28349'], $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
 
         self::assertEquals([$connection], $outcome->connections());
         self::assertEquals([$strongSuggestion], $outcome->suggestions());

@@ -22,6 +22,7 @@ final class ConnectionsTest extends TestCase
         $this->expectException(AmbiguousConnections::class);
 
         new Connections(
+            new EquivalentOffers(new EquivalenceThreshold(0.8)),
             self::connection('100044'),
             self::connection('100072'),
         );

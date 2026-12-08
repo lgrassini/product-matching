@@ -9,6 +9,7 @@ use ProductMatching\Matching\Domain\Candidate\Candidates;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\Scorer;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -32,6 +33,7 @@ final readonly class MatchPrivateProduct
         private Scorer $scorer,
         private ConfidencePolicy $policy,
         private AmbiguityGuard $guard,
+        private EquivalentOffers $equivalentOffers,
         private SuggestionLimit $suggestionLimit,
     ) {
     }
@@ -53,6 +55,11 @@ final readonly class MatchPrivateProduct
             $decided[] = new DecidedCandidate($candidate, $this->policy->decide($evidence, $score), $score);
         }
 
-        return MatchingOutcome::of($this->suggestionLimit, $rivalStoreIds, ...$this->guard->apply(...$decided));
+        return MatchingOutcome::of(
+            $this->suggestionLimit,
+            $this->equivalentOffers,
+            $rivalStoreIds,
+            ...$this->guard->apply(...$decided),
+        );
     }
 }
