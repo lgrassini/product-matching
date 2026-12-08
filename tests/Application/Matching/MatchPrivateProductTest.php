@@ -59,6 +59,19 @@ final class MatchPrivateProductTest extends TestCase
         );
     }
 
+    public function testARivalStoreWithNoCandidatesIsReportedApartFromOneWithOnlyNonMatches(): void
+    {
+        // Buff DryFlx in store 28349 shares only "buff" with the made-up private title, so it is a non-match. Store 28843 has nothing.
+        $private = ProductBuilder::aProduct()->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28349', '28843']);
+
+        self::assertSame(['28843'], $outcome->rivalStoresWithoutCandidates());
+        self::assertSame(['28349'], $outcome->rivalStoresWithOnlyNonMatches());
+    }
+
     /**
      * Scores are floats, so they are compared with a small delta.
      *

@@ -92,7 +92,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Connection**: a confirmed match. High precision, very few false positives. Created manually, by a deterministic rule, or by an automated decision that meets the confidence policy.
 - **Suggestion**: a plausible, unconfirmed match for review. It carries both identities, method, reason, source, timestamps and enough public data to review it.
 - **Suggestion limit**: the maximum number of suggestions per private product across the selected rival stores (normally 5–10).
-- **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason. A value object: built once, never changed.
+- **Matching outcome** *(ours)*: the result of one matching run for one private product: its new connections and its ranked suggestions, each with a reason, and the rival stores where no candidate was found apart from those where every candidate was a non-match. A value object: built once, never changed.
 - **Private product's matches** *(ours)*: every connection, pending suggestion and rejected pair of one private product, across all runs and reviews. The aggregate that protects the rules on how matches change, saved through the match registry.
 - **Match registry** *(ours)*: the record of every connection and suggestion, with their reasons, and the rules that govern them. Saved through a repository.
 - **Match review** *(ours)*: reviewers accept or reject pending suggestions, and check connections: the audit sample and doubtful manual connections. Their decisions become labelled data.
