@@ -10,6 +10,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 /**
  * Pass A: the public products that share a GTIN with the private product, at most K per rival store.
  * Restricted circulation numbers are not looked up: they are not globally unique.
+ * A product sharing several GTINs takes one slot.
  */
 final readonly class SameGtinPass implements CandidateGenerator
 {
@@ -23,10 +24,11 @@ final readonly class SameGtinPass implements CandidateGenerator
     {
         $candidates = [];
         foreach ($rivalStoreIds as $storeId) {
-            $inStore = [];
+            $found = [];
             foreach ($product->gtinClaims->withoutRestrictedCirculationNumbers() as $claim) {
-                array_push($inStore, ...$this->index->withGtin($storeId, $claim->gtin));
+                array_push($found, ...$this->index->withGtin($storeId, $claim->gtin));
             }
+            $inStore = (new Candidates(...$found))->toList();
             array_push($candidates, ...array_slice($inStore, 0, $this->limit->value));
         }
 
