@@ -15,12 +15,12 @@ use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
 use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\ContradictionRule;
-use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\MinimumTitleSimilarity;
 use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
+use ProductMatching\Matching\Domain\Decision\ProductMatch;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Decision\SupportedGtinRule;
@@ -96,7 +96,7 @@ final class MatchPrivateProductTest extends TestCase
                 [new ProductIdentity('28843', '2287988', ''), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule)],
             ],
             array_map(
-                static fn (DecidedCandidate $connection): array => [$connection->publicProduct->identity, $connection->decision],
+                static fn (ProductMatch $connection): array => [$connection->identity->publicIdentity, $connection->decision],
                 $outcome->connections(),
             ),
         );
@@ -122,12 +122,12 @@ final class MatchPrivateProductTest extends TestCase
      * Scores are floats, so they are compared with a small delta.
      *
      * @param array{ProductIdentity, PairDecision, float} $expected
-     * @param list<DecidedCandidate> $actual
+     * @param list<ProductMatch> $actual
      */
     private static function assertDecided(array $expected, array $actual): void
     {
         self::assertCount(1, $actual);
-        self::assertEquals($expected[0], $actual[0]->publicProduct->identity);
+        self::assertEquals($expected[0], $actual[0]->identity->publicIdentity);
         self::assertEquals($expected[1], $actual[0]->decision);
         self::assertEqualsWithDelta($expected[2], $actual[0]->score->value, 0.0001);
     }
