@@ -2,8 +2,7 @@
 /data/
 /docs/tmp/
 
-# Local AI assistant instructions and working notes
-/CLAUDE.md
+# Local AI assistant skills, hooks and settings
 /.claude/
 
 # Dependencies and tool caches
