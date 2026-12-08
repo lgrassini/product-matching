@@ -22,4 +22,12 @@ final readonly class ProductIdentity
             throw InvalidProductIdentity::missingCode($storeId);
         }
     }
+
+    /**
+     * A string that is equal for equal identities, e.g. to keep each product once.
+     */
+    public function key(): string
+    {
+        return json_encode([$this->storeId, $this->code, $this->subCode], JSON_THROW_ON_ERROR);
+    }
 }

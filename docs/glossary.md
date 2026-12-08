@@ -68,6 +68,8 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Candidate** *(ours)*: a public product worth comparing to a private product.
 - **Candidate eligibility** *(ours)*: the domain rule that decides which public products may become candidates. Today: active products only.
 - **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
+- **Pass** *(ours)*: one candidate generator, a cheap lookup in the product index. Pass A finds public products with the same GTIN; pass B, the same brand and shared title tokens. Each pass returns at most K candidates per rival store.
+- **Candidate limit (K)** *(ours)*: the most candidates one pass keeps per rival store, at least 1. Injected configuration.
 - **Product index** *(ours)*: a lookup structure over standardised products, e.g. public products by GTIN, or by brand and title token, per store. It holds identities and features, never raw data, and can be rebuilt from the Catalogue.
 - **Indexing** *(ours)*: keeping the product indexes up to date as products are added, changed or become inactive. Indexing a product never starts a match.
 - **Matching method**: how a match was produced: manual, deterministic rule or automated decision.

@@ -39,6 +39,18 @@ final readonly class ProductBuilder
         return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'), new TitleTokens(''), null, new CategoryTags(''));
     }
 
+    public function withIdentity(string $storeId, string $code): self
+    {
+        return new self(
+            new ProductIdentity($storeId, $code, ''),
+            $this->gtinClaims,
+            $this->brand,
+            $this->titleTokens,
+            $this->variant,
+            $this->categoryTags,
+        );
+    }
+
     public function withGtin(string $gtin, TrustLevel $trustLevel = TrustLevel::Explicit, string $provenance = 'EAN'): self
     {
         return new self(

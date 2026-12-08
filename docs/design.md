@@ -17,7 +17,7 @@ The workflow follows the classic record-linkage pipeline (references in the [mat
 
 1. **Ingestion** (coded, minimal): readers stream raw records into private and public products, identified by `(StoreID, Code, SubCode)`. Raw values are kept.
 2. **Standardisation** (coded): the translator parses `Attributes` into typed evidence with provenance, validates GTINs, and normalises brand, title and variant. Words in variants and brands are translated through the alias table (component 11). A record it cannot translate is set aside with a reason.
-3. **Indexing** (coded, in memory): keeps the product indexes up to date with each clean product. Active public products are indexed per store, by GTIN and by brand + title tokens; inactive ones are removed. It owns tokenisation and token counts, so lookups follow the same rules. A public product is indexed once and shared by every customer. A private-side index by GTIN and brand, kept per customer, serves the reverse lookup (designed only). Indexing a product never starts a match.
+3. **Indexing** (coded, in memory): keeps the product indexes up to date with each clean product. Active public products are indexed per store, by GTIN and by brand + title tokens; inactive ones are removed. It owns tokenisation and token counts, so lookups follow the same rules. A public product is indexed once and shared by every customer. A private-side index by GTIN and brand, kept per customer, serves the reverse lookup (designed only). Indexing a product never starts a match. The prototype builds the index once per run from the input files, through one port; updates, removals and the split into writing and lookup sides are designed only.
 4. **Candidate generation** (coded): looks up the product indexes to find the few public products worth comparing with one private product, by GTIN and by brand + title tokens, in the customer's rival stores. In a store that already has a connection, only equivalent offers of a connected product are kept. Brand + REF/MPN is designed only.
 5. **Pairwise comparison** (coded): produces the evidence for each candidate pair: agree / conflict / unknown for GTIN, brand and variant, and a similarity from 0 to 1 for title and category overlap. Category overlap only adjusts the score. A variant or brand that cannot be compared, e.g. two words with no known alias, is unknown, never a conflict.
 6. **Confidence policy** (coded): decides connection, suggestion or non-match. The ambiguity guard keeps several connections in one store only when they are equivalent offers (e.g. marketplace sellers) and demotes the rest, and suggestions are ranked and capped. The prototype's guard demotes every store with several qualifying products; the equivalent offers specification is designed only ([D-012](decisions.md)).
@@ -152,7 +152,7 @@ How the information would be persisted. Persistence is out of the time budget.
 
 ## Candidate generation
 
-Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a same-brand, shared-title-token lookup. GTIN alone is not enough: about 86% of public products in the sample have no usable GTIN. Very frequent title tokens are skipped and each pass returns at most K candidates, so a lookup never degenerates into comparing against a whole store. Details are in the [matching strategy](matching-strategy.md).
+Multi-pass blocking. The candidates are the union of a same-GTIN lookup and a same-brand, shared-title-token lookup. GTIN alone is not enough: about 86% of public products in the sample have no usable GTIN. Very frequent title tokens are skipped and each pass returns at most K candidates per rival store, so a lookup never degenerates into comparing against a whole store. Details are in the [matching strategy](matching-strategy.md).
 
 ## Trade-offs
 
@@ -179,7 +179,7 @@ The most important matching cases, each covered by a test:
 - More suggestions than the limit across rival stores → only the top N kept.
 - Inactive public products → never candidates.
 - Rival store with a manual connection → connection untouched; only an equivalent offer of it can be added.
-- Very frequent title token → does not blow up the candidate set.
+- Very frequent title token → does not blow up the candidate set (in the prototype, K bounds it; the frequent-token cutoff is designed only).
 - Adding an automatic connection that is not an equivalent offer to a rival store that already has one → throws (the safety net).
 - Suggestion transitions: a pending suggestion can be accepted, rejected or expired; any other transition throws.
 - A suggestion for a rejected pair → dropped before the suggestion limit, so a lower-ranked suggestion takes its slot.

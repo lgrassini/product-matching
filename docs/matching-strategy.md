@@ -12,15 +12,15 @@ Guiding principle from the requirements: **precision for connections, uncertaint
 
 Comparing every pair is impossible at scale. Blocking [2] keeps only plausible pairs. The passes look up product indexes kept up to date by Indexing (component 3), which also counts how often each title token appears. The candidate set is the union of several cheap passes:
 
-- **Pass A, same GTIN**: an exact lookup in a GTIN index.
+- **Pass A, same GTIN**: an exact lookup in a GTIN index. Restricted circulation numbers are not looked up: they are not globally unique ([D-014](decisions.md)).
 - **Pass B, same brand and shared title tokens**: a token index restricted to the brand, keeping the top-K by token overlap.
 
 Each pass covers the other's blind spot. The sample data needs both: about 86% of public products have no usable GTIN.
 
-Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded, and both are covered by tests:
+Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded:
 
-- Very frequent title tokens (e.g. "noir", "homme") are skipped.
-- Each pass returns at most K candidates.
+- Very frequent title tokens (e.g. "noir", "homme") are skipped. Designed only: the prototype relies on the brand restriction and K ([D-004](decisions.md)).
+- Each pass returns at most K candidates per rival store, so one crowded store cannot push out the others. A product found through several GTINs takes one slot. A test proves the candidate set stays bounded when a whole store qualifies.
 
 Without them, a lookup could degenerate into comparing against a whole store.
 
@@ -67,6 +67,7 @@ Implemented:
 Designed only:
 
 - the equivalent offers specification: the prototype's ambiguity guard demotes every rival store where several public products qualify ([D-012](decisions.md))
+- the frequent-token cutoff: the prototype bounds each pass with the brand restriction and K ([D-004](decisions.md))
 - REF/MPN blocking scoped by brand (the sample's MPNs are often scraped junk)
 - weights learned from reviewer decisions (Fellegi–Sunter m/u probabilities [1] or a classifier), possibly bootstrapped with GTINs as weak labels [3]
 - embedding-based candidate generation (ANN search) for products with poor titles
