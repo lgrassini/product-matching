@@ -127,6 +127,6 @@ Key design decisions, with the alternatives we discarded. New decisions are adde
 
 ## D-020 The command line writes one JSON line per private product
 
-- **Decision**: `bin/match` writes one JSON line per matched private product to standard output: the private identity, its connections and suggestions with every field a match carries, and the rival stores without candidates or with only non-matches. A summary goes to standard error: products matched, set-aside rows, time, peak memory and candidates per product.
+- **Decision**: `bin/match` writes one JSON line per matched private product to standard output: the private identity, its connections and suggestions with every field a match carries, and the rival stores without candidates or with only non-matches. A summary goes to standard error: products matched, public products indexed, set-aside rows, time, peak memory and candidates per product.
 - **Discarded**: one line per match (a private product with no match would leave no line, so "no candidates" and "only non-matches" would be lost); CSV (evidence and review snapshots are nested, and flattening them loses structure); a database (persistence of the match registry is designed only).
 - **Why**: a line per private product is the matching outcome as the domain builds it, so a reviewer or a downstream job reads one product at a time, and the output streams like the input. JSON Lines is read by every tool without a schema.

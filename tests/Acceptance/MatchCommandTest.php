@@ -49,6 +49,9 @@ final class MatchCommandTest extends TestCase
             // The CloudRunner is inactive, so it has no line.
         ], $output);
         self::assertStringContainsString('private products matched: 7', $summary);
+        // Only public products that share a GTIN or a brand with the private catalogue are indexed: the four Merrell
+        // shoes, the three Baouw purées and the two Harbinger gloves, not the two Buff neck warmers.
+        self::assertStringContainsString('public products indexed: 9', $summary);
         self::assertStringContainsString('rows set aside: 0', $summary);
         self::assertStringContainsString('candidates decided: 8', $summary);
     }

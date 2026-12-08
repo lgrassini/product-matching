@@ -77,11 +77,13 @@ final readonly class MatchCommand
         $index = new InMemoryProductIndex();
         $snapshots = new CsvReviewSnapshots(new CsvFileReader($publicFile, new SetAsideRows()), $translator);
         $publicStores = [];
+        $indexed = 0;
         foreach (new ProductFileReader($publicCsv, $translator, $setAsideRows, new CandidateEligibility(), new MatchingEligibility())->eligiblePublicProducts() as $offset => $product) {
             $publicStores[$product->identity->storeId] = true;
             if ($plausibility->isSatisfiedBy($product)) {
                 $index->add($product);
                 $snapshots->add($product->identity, $offset);
+                ++$indexed;
             }
         }
 
@@ -104,8 +106,9 @@ final readonly class MatchCommand
 
         $setAside = array_sum(array_map($setAsideRows->count(...), SetAsideReason::cases()));
         fwrite($errors, sprintf(
-            "private products matched: %d\nrows set aside: %d\ncandidates decided: %d\ncandidates per product: %.2f\ntime: %.1f s\npeak memory: %.1f MB\n",
+            "private products matched: %d\npublic products indexed: %d\nrows set aside: %d\ncandidates decided: %d\ncandidates per product: %.2f\ntime: %.1f s\npeak memory: %.1f MB\n",
             $products,
+            $indexed,
             $setAside,
             $candidates,
             $products === 0 ? 0.0 : $candidates / $products,
