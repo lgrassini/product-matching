@@ -10,7 +10,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 /**
  * Pass A: the public products that share a GTIN with the private product, in the rival stores.
  */
-final readonly class SameGtinPass
+final readonly class SameGtinPass implements CandidateGenerator
 {
     public function __construct(
         private ProductIndex $index,

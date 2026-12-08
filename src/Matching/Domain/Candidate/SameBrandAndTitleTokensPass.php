@@ -12,7 +12,7 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
  * Pass B: the public products of the same brand that share title tokens with the private product, in the rival stores,
  * ranked by how many tokens they share. A private product without a brand has no candidates from this pass.
  */
-final readonly class SameBrandAndTitleTokensPass
+final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 {
     public function __construct(
         private ProductIndex $index,
