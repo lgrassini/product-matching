@@ -17,10 +17,10 @@ Comparing every pair is impossible at scale. Blocking [2] keeps only plausible p
 
 Each pass covers the other's blind spot. The sample data needs both: about 86% of public products have no usable GTIN.
 
-Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded, and both are covered by tests:
+Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded:
 
-- Very frequent title tokens (e.g. "noir", "homme") are skipped.
-- Each pass returns at most K candidates per rival store, so one crowded store cannot push out the others.
+- Very frequent title tokens (e.g. "noir", "homme") are skipped. Designed only: the prototype relies on the brand restriction and K ([D-004](decisions.md)).
+- Each pass returns at most K candidates per rival store, so one crowded store cannot push out the others. A product found through several GTINs takes one slot. A test proves the candidate set stays bounded when a whole store qualifies.
 
 Without them, a lookup could degenerate into comparing against a whole store.
 
