@@ -13,6 +13,8 @@ use ProductMatching\Matching\Domain\Product\PrivateProduct;
  */
 final readonly class SameGtinPass implements CandidateGenerator
 {
+    private const string SOURCE = 'same GTIN';
+
     public function __construct(
         private ProductIndex $index,
         private CandidateLimit $limit,
@@ -26,7 +28,7 @@ final readonly class SameGtinPass implements CandidateGenerator
             $found = [];
             foreach ($product->gtinClaims->withoutRestrictedCirculationNumbers() as $claim) {
                 foreach ($this->index->withGtin($storeId, $claim->gtin) as $publicProduct) {
-                    $found[] = new Candidate($publicProduct);
+                    $found[] = new Candidate($publicProduct, new CandidateSource(self::SOURCE));
                 }
             }
             $inStore = (new Candidates(...$found))->toList();

@@ -55,7 +55,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
         arsort($sharedTokens);
 
         return array_map(
-            static fn (string $key): Candidate => new Candidate($products[$key]),
+            static fn (string $key): Candidate => new Candidate($products[$key], new CandidateSource()),
             array_keys($sharedTokens),
         );
     }
