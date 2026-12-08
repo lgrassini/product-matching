@@ -68,7 +68,7 @@ final class ConfidencePolicyTest extends TestCase
         yield 'GTIN conflict, score above the minimum' => [
             self::evidence(GtinEvidence::conflict(), BrandEvidence::agree(), VariantEvidence::agree(), 0.9),
             0.6,
-            PairDecision::suggestion('GTIN conflict, score above the minimum'),
+            PairDecision::suggestion('GTIN conflict, score reaches the minimum'),
         ];
         yield 'GTIN conflict, score below the minimum' => [
             self::evidence(GtinEvidence::conflict(), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.1),
@@ -97,24 +97,24 @@ final class ConfidencePolicyTest extends TestCase
         yield 'inferred GTIN, unknown brand' => [
             self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.9),
             0.8,
-            PairDecision::suggestion('score above the minimum'),
+            PairDecision::suggestion('score reaches the minimum'),
         ];
         yield 'inferred GTIN, dissimilar title' => [
             self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::unknown(), 0.4),
             0.7,
-            PairDecision::suggestion('score above the minimum'),
+            PairDecision::suggestion('score reaches the minimum'),
         ];
         yield 'GTIN derived from REF never connects' => [
             self::evidence(GtinEvidence::agree(TrustLevel::DerivedFromRef), BrandEvidence::agree(), VariantEvidence::agree(), 1.0),
             0.9,
-            PairDecision::suggestion('score above the minimum'),
+            PairDecision::suggestion('score reaches the minimum'),
         ];
 
         // 5. Otherwise the score decides.
-        yield 'no GTIN, score above the minimum' => [
+        yield 'no GTIN, score at the minimum' => [
             self::evidence(GtinEvidence::unknown(), BrandEvidence::agree(), VariantEvidence::agree(), 0.6),
             0.5,
-            PairDecision::suggestion('score above the minimum'),
+            PairDecision::suggestion('score reaches the minimum'),
         ];
         yield 'no GTIN, score below the minimum' => [
             self::evidence(GtinEvidence::unknown(), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),

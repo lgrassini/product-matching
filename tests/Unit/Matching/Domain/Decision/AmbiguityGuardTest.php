@@ -19,7 +19,7 @@ final class AmbiguityGuardTest extends TestCase
         $candidates = [
             new DecidedCandidate(new ProductIdentity('28349', 'moab-47', ''), PairDecision::connection('trusted GTIN agrees'), new Score(0.9)),
             new DecidedCandidate(new ProductIdentity('28843', 'moab-47', ''), PairDecision::connection('trusted GTIN agrees'), new Score(0.8)),
-            new DecidedCandidate(new ProductIdentity('28349', 'moab-46', ''), PairDecision::suggestion('score above the minimum'), new Score(0.6)),
+            new DecidedCandidate(new ProductIdentity('28349', 'moab-46', ''), PairDecision::suggestion('score reaches the minimum'), new Score(0.6)),
         ];
 
         self::assertEquals($candidates, (new AmbiguityGuard())->apply(...$candidates));

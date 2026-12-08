@@ -17,8 +17,8 @@ final class MatchingOutcomeTest extends TestCase
     {
         // Real store IDs from the sample, made-up product codes and suggestion limit.
         $connection = self::decided('28843', 'moab-47', PairDecision::connection('trusted GTIN agrees'), 0.8);
-        $weakSuggestion = self::decided('28349', 'moab-46', PairDecision::suggestion('score above the minimum'), 0.6);
-        $strongSuggestion = self::decided('28349', 'moab-45', PairDecision::suggestion('score above the minimum'), 0.7);
+        $weakSuggestion = self::decided('28349', 'moab-46', PairDecision::suggestion('score reaches the minimum'), 0.6);
+        $strongSuggestion = self::decided('28349', 'moab-45', PairDecision::suggestion('score reaches the minimum'), 0.7);
         $nonMatch = self::decided('28349', 'moab-44', PairDecision::nonMatch('score below the minimum'), 0.2);
 
         $outcome = MatchingOutcome::of(1, $connection, $weakSuggestion, $strongSuggestion, $nonMatch);

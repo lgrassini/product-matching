@@ -38,7 +38,7 @@ final class SuggestionsTest extends TestCase
     {
         return new DecidedCandidate(
             new ProductIdentity($storeId, $code, ''),
-            PairDecision::suggestion('score above the minimum'),
+            PairDecision::suggestion('score reaches the minimum'),
             new Score($score),
         );
     }
