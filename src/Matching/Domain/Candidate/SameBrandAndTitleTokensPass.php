@@ -16,6 +16,8 @@ use ProductMatching\Matching\Domain\Product\PrivateProduct;
  */
 final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 {
+    private const string SOURCE = 'same brand and title tokens';
+
     public function __construct(
         private ProductIndex $index,
         private CandidateLimit $limit,
@@ -55,7 +57,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
         arsort($sharedTokens);
 
         return array_map(
-            static fn (string $key): Candidate => new Candidate($products[$key], new CandidateSource()),
+            static fn (string $key): Candidate => new Candidate($products[$key], new CandidateSource(self::SOURCE)),
             array_keys($sharedTokens),
         );
     }
