@@ -7,6 +7,8 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
+use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Tests\Builder\ProductBuilder;
@@ -43,5 +45,18 @@ final class AmbiguityGuardTest extends TestCase
             new DecidedCandidate($polar, PairDecision::suggestion('several connections in one rival store'), new Score(0.9)),
             new DecidedCandidate($otherStore, PairDecision::connection('trusted GTIN agrees'), new Score(0.8)),
         ], $decided);
+    }
+
+    public function testSeveralConnectionsInOneRivalStoreStayConnectionsWhenTheyAreEquivalentOffers(): void
+    {
+        // The two real listings of one TYR latex swim cap in store 28843, both qualifying as connections:
+        // the customer gets both prices. Threshold 0.8.
+        $cap = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('Tyr');
+        $candidates = [
+            new DecidedCandidate($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees'), new Score(0.9)),
+            new DecidedCandidate($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees'), new Score(0.85)),
+        ];
+
+        self::assertEquals($candidates, new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(...$candidates));
     }
 }
