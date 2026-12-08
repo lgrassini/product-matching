@@ -9,7 +9,8 @@ use ProductMatching\Matching\Domain\Product\TrustLevel;
 
 /**
  * What the GTINs of a pair say. Only an agreement has a trust level, the lower trust of the two claims, and keeps
- * the claims that stated the shared GTIN on each side, so a reviewer sees which keys it came from.
+ * the claims that stated the shared GTIN on each side, so a reviewer sees which keys it came from. Both claims must
+ * state the same GTIN.
  */
 final readonly class GtinEvidence implements Evidence
 {
@@ -23,6 +24,10 @@ final readonly class GtinEvidence implements Evidence
 
     public static function agree(GtinClaim $privateClaim, GtinClaim $publicClaim): self
     {
+        if ($privateClaim->gtin->value !== $publicClaim->gtin->value) {
+            throw InvalidGtinAgreement::differentGtins($privateClaim->gtin, $publicClaim->gtin);
+        }
+
         $trustLevel = $privateClaim->trustLevel->isAtLeast($publicClaim->trustLevel) ? $publicClaim->trustLevel : $privateClaim->trustLevel;
 
         return new self(Agreement::Agree, $trustLevel, $privateClaim, $publicClaim);
