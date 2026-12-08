@@ -17,11 +17,11 @@ final readonly class ContradictionRule implements ConfidenceRule
     public function decide(PairEvidence $pairEvidence, Score $score): ?PairDecision
     {
         if ($pairEvidence->get(BrandEvidence::class)->agreement === Agreement::Conflict) {
-            return PairDecision::nonMatch('brand conflict');
+            return PairDecision::nonMatch('brand conflict', MatchingMethod::DeterministicRule);
         }
 
         if ($pairEvidence->get(VariantEvidence::class)->agreement === Agreement::Conflict) {
-            return PairDecision::nonMatch('variant conflict');
+            return PairDecision::nonMatch('variant conflict', MatchingMethod::DeterministicRule);
         }
 
         return null;

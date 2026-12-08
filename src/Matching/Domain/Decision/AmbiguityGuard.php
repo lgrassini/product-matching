@@ -45,7 +45,7 @@ final readonly class AmbiguityGuard
             $decided[] = $isAmbiguous
                 ? new DecidedCandidate(
                     $candidate->publicProduct,
-                    PairDecision::suggestion('several connections in one rival store'),
+                    PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule),
                     $candidate->score,
                 )
                 : $candidate;

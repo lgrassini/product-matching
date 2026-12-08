@@ -26,6 +26,6 @@ final readonly class TrustedGtinRule implements ConfidenceRule
             return null;
         }
 
-        return PairDecision::connection('trusted GTIN agrees');
+        return PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule);
     }
 }

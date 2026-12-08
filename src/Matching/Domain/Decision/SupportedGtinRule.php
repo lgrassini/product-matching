@@ -30,6 +30,6 @@ final readonly class SupportedGtinRule implements ConfidenceRule
             && $pairEvidence->get(BrandEvidence::class)->agreement === Agreement::Agree
             && $pairEvidence->get(TitleEvidence::class)->similarity >= $this->minimumTitleSimilarity->value;
 
-        return $supported ? PairDecision::connection('less trusted GTIN agrees, with the brand and a similar title') : null;
+        return $supported ? PairDecision::connection('less trusted GTIN agrees, with the brand and a similar title', MatchingMethod::DeterministicRule) : null;
     }
 }
