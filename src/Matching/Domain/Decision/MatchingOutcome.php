@@ -33,7 +33,7 @@ final readonly class MatchingOutcome
         $storesWithCandidates = [];
         $storesWithMatches = [];
         foreach ($decided as $candidate) {
-            $store = $candidate->publicProduct->storeId;
+            $store = $candidate->publicProduct->identity->storeId;
             $storesWithCandidates[$store] = true;
             if ($candidate->decision->isConnection()) {
                 $connections[] = $candidate;

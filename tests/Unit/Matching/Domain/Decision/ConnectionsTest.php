@@ -10,7 +10,7 @@ use ProductMatching\Matching\Domain\Decision\Connections;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
+use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class ConnectionsTest extends TestCase
 {
@@ -28,7 +28,7 @@ final class ConnectionsTest extends TestCase
     private static function connection(string $code): DecidedCandidate
     {
         return new DecidedCandidate(
-            new ProductIdentity('28349', $code, ''),
+            ProductBuilder::aProduct()->withIdentity('28349', $code)->buildPublic(),
             PairDecision::connection('trusted GTIN agrees'),
             new Score(0.9),
         );

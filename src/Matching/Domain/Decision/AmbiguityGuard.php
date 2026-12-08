@@ -18,7 +18,7 @@ final readonly class AmbiguityGuard
         $connectionsPerStore = [];
         foreach ($candidates as $candidate) {
             if ($candidate->decision->isConnection()) {
-                $store = $candidate->publicProduct->storeId;
+                $store = $candidate->publicProduct->identity->storeId;
                 $connectionsPerStore[$store] = ($connectionsPerStore[$store] ?? 0) + 1;
             }
         }
@@ -26,7 +26,7 @@ final readonly class AmbiguityGuard
         $decided = [];
         foreach ($candidates as $candidate) {
             $isAmbiguous = $candidate->decision->isConnection()
-                && $connectionsPerStore[$candidate->publicProduct->storeId] > 1;
+                && $connectionsPerStore[$candidate->publicProduct->identity->storeId] > 1;
             $decided[] = $isAmbiguous
                 ? new DecidedCandidate(
                     $candidate->publicProduct,

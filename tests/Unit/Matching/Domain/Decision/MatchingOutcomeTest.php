@@ -10,7 +10,7 @@ use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
+use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class MatchingOutcomeTest extends TestCase
 {
@@ -30,6 +30,6 @@ final class MatchingOutcomeTest extends TestCase
 
     private static function decided(string $storeId, string $code, PairDecision $decision, float $score): DecidedCandidate
     {
-        return new DecidedCandidate(new ProductIdentity($storeId, $code, ''), $decision, new Score($score));
+        return new DecidedCandidate(ProductBuilder::aProduct()->withIdentity($storeId, $code)->buildPublic(), $decision, new Score($score));
     }
 }

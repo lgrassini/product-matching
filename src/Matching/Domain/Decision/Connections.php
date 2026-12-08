@@ -17,7 +17,7 @@ final readonly class Connections
     {
         $stores = [];
         foreach ($connections as $connection) {
-            $store = $connection->publicProduct->storeId;
+            $store = $connection->publicProduct->identity->storeId;
             if (isset($stores[$store])) {
                 throw AmbiguousConnections::inStore($store);
             }

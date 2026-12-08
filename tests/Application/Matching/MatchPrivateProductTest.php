@@ -97,7 +97,7 @@ final class MatchPrivateProductTest extends TestCase
     private static function assertDecided(array $expected, array $actual): void
     {
         self::assertCount(1, $actual);
-        self::assertEquals($expected[0], $actual[0]->publicProduct);
+        self::assertEquals($expected[0], $actual[0]->publicProduct->identity);
         self::assertEquals($expected[1], $actual[0]->decision);
         self::assertEqualsWithDelta($expected[2], $actual[0]->score->value, 0.0001);
     }
