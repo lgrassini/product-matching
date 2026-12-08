@@ -30,4 +30,9 @@ final readonly class PairDecision
     {
         return new self(PairDecisionKind::NonMatch, $reason);
     }
+
+    public function isConnection(): bool
+    {
+        return $this->kind === PairDecisionKind::Connection;
+    }
 }
