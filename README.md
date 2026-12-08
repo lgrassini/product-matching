@@ -77,7 +77,10 @@ composer deptrac
 
 - **Memory.** The public products worth comparing are kept in memory: 1.6 GB on the sample. Production needs real indexes (see the design).
 - **Every run starts from scratch.** There is no persistence: no existing connections, no rejected pairs, and each run reads and sanitizes the whole public file again.
-- **Suggestions cannot be accepted, rejected or expired yet.** The rules are designed (the private product's matches), not built.
+- **Suggestions cannot be accepted, rejected or expired.** The lifecycle is designed in the [domain model](docs/domain-model.md), not built ([D-021](docs/decisions.md)):
+  - It needs a match registry. Accept, reject and expire change state that must outlive the run, and there is no persistence, so the next run would forget every decision.
+  - Nothing would call it. Accept and reject come from match review, a UI the requirements leave out of scope; expiry comes from incremental re-matching on product changes. Both are designed only.
+  - The time budget went to what decides match quality: candidates, evidence and the confidence policy, run and tested end to end. The lifecycle adds no precision to a single run.
 - **Thresholds and weights are hand-set**, not measured: there is no labelled data, so precision and recall are unknown.
 - **Titles are compared word by word, in their own language.** Token Jaccard, no translation: a pair titled in two languages shares no words and stays a suggestion at best.
 - **Rival stores default to every public store in the input**, as the data has no list of followed stores.
