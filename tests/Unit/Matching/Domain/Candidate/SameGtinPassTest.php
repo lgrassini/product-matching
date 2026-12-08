@@ -7,6 +7,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Candidate\Candidate;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\CandidateSource;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
@@ -28,6 +29,18 @@ final class SameGtinPassTest extends TestCase
         $index->add($otherGtin);
 
         self::assertEquals([$inRivalStore], self::publicProducts((new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349'])));
+    }
+
+    public function testItsCandidatesNameThisPassAsTheirSource(): void
+    {
+        // Buff DryFlx's EAN in store 28349.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withGtin('08428927369161')->buildPublic());
+
+        $candidates = (new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']);
+
+        self::assertEquals(new CandidateSource('same GTIN'), $candidates[0]->source);
     }
 
     public function testAProductSharingTwoGtinsTakesOneSlotOfTheLimit(): void
