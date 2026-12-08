@@ -26,7 +26,7 @@ final readonly class GtinConflictRule implements ConfidenceRule
         }
 
         return $score->isAtLeast($this->minimumScore)
-            ? PairDecision::suggestion('GTIN conflict, score above the minimum')
+            ? PairDecision::suggestion('GTIN conflict, score reaches the minimum')
             : PairDecision::nonMatch('GTIN conflict, score below the minimum');
     }
 }

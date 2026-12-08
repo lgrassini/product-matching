@@ -19,7 +19,7 @@ final readonly class MinimumScoreRule implements ConfidenceRule
     public function decide(PairEvidence $pairEvidence, Score $score): PairDecision
     {
         return $score->isAtLeast($this->minimumScore)
-            ? PairDecision::suggestion('score above the minimum')
+            ? PairDecision::suggestion('score reaches the minimum')
             : PairDecision::nonMatch('score below the minimum');
     }
 }
