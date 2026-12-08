@@ -17,7 +17,7 @@ A reliable product-matching workflow between a private catalogue and public riva
 - Private products are the trusted reference. Their variant (e.g. size) is in SubTitle, and SubCode is empty.
 - A private product can have several connections in one rival store when the public products are equivalent offers of each other (e.g. several sellers on a marketplace): same EAN, brand and variant, near-identical titles. Otherwise they all become suggestions.
 - Automatic matching never changes or removes existing connections, manual or automatic.
-- Only active public products are matched.
+- Only active products are matched: an inactive private product is skipped, and an inactive public product is never a candidate.
 - Broken text encoding in the public data is not repaired.
 - The prototype streams the public file once and keeps in memory only products whose GTIN or brand appears in the private catalogue.
 - The data has no rival-store mapping (the sample has 1 private store and 8 public stores), so by default every public store in the input is treated as a rival store of every private store. The command line accepts an optional list of rival stores.

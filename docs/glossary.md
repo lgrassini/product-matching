@@ -69,6 +69,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Contradiction** *(ours)*: evidence that two products are different, e.g. a different EAN or brand, or an incompatible variant.
 - **Candidate** *(ours)*: a public product worth comparing to a private product.
 - **Candidate eligibility** *(ours)*: the domain rule that decides which public products may become candidates. Today: active products only.
+- **Matching eligibility** *(ours)*: the domain rule that decides which private products are matched. Today: active products only.
 - **Plausible public product** *(ours)*: an eligible public product that shares a GTIN or a brand with at least one private product. Only plausible products are kept in the product index, because no pass could find any other ([D-008](decisions.md)).
 - **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
 - **Pass** *(ours)*: one candidate generator, a cheap lookup in the product index. Pass A finds public products with the same GTIN; pass B, the same brand and shared title tokens. Each pass returns at most K candidates per rival store.
