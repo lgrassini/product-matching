@@ -20,6 +20,7 @@ final class ConnectionsTest extends TestCase
     {
         // The two Buff neck warmers sharing one EAN in store 28349, as if the ambiguity guard had been skipped.
         $this->expectException(AmbiguousConnections::class);
+        $this->expectExceptionMessage('Rival store 28349 has connections that are not equivalent offers of each other.');
 
         new Connections(
             new EquivalentOffers(new EquivalenceThreshold(0.8)),

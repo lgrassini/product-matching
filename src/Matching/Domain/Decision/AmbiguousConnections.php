@@ -8,6 +8,6 @@ final class AmbiguousConnections extends \DomainException
 {
     public static function inStore(string $storeId): self
     {
-        return new self(sprintf('Rival store %s has more than one connection.', $storeId));
+        return new self(sprintf('Rival store %s has connections that are not equivalent offers of each other.', $storeId));
     }
 }
