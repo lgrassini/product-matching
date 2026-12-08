@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Domain\Decision;
 
-use ProductMatching\Matching\Domain\Product\PublicProduct;
-
 /**
  * Policy over all the decided candidates of one private product: several connections in one rival store stay
  * connections only when they are all equivalent offers of each other (D-012). Otherwise they are all demoted to
@@ -32,7 +30,7 @@ final readonly class AmbiguityGuard
 
         $ambiguousStores = [];
         foreach ($connectionsPerStore as $store => $connected) {
-            if (!$this->areEquivalentOffers($connected)) {
+            if (!$this->equivalentOffers->areAllEquivalent(...$connected)) {
                 $ambiguousStores[$store] = true;
             }
         }
@@ -51,24 +49,5 @@ final readonly class AmbiguityGuard
         }
 
         return $decided;
-    }
-
-    /**
-     * Every pair is compared: title similarity is not transitive, so two products close to a third can still differ.
-     * The connections of one store are bounded by K per pass, so the pairs stay few.
-     *
-     * @param list<PublicProduct> $connected
-     */
-    private function areEquivalentOffers(array $connected): bool
-    {
-        foreach ($connected as $index => $product) {
-            foreach (array_slice($connected, $index + 1) as $other) {
-                if (!$this->equivalentOffers->areEquivalent($product, $other)) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
     }
 }

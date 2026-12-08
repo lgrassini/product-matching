@@ -26,6 +26,24 @@ final readonly class EquivalentOffers
             && $one->titleTokens->similarityTo($other->titleTokens) >= $this->threshold->value;
     }
 
+    /**
+     * True when every pair is equivalent. Title similarity is not transitive, so two products close to a third can
+     * still differ. Callers pass the connections of one store, bounded by K per pass, so the pairs stay few.
+     */
+    public function areAllEquivalent(PublicProduct ...$products): bool
+    {
+        $products = array_values($products);
+        foreach ($products as $index => $product) {
+            foreach (array_slice($products, $index + 1) as $other) {
+                if (!$this->areEquivalent($product, $other)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     private static function haveTheSameBrand(PublicProduct $one, PublicProduct $other): bool
     {
         return $one->brand !== null && $other->brand !== null && $one->brand->value === $other->brand->value;

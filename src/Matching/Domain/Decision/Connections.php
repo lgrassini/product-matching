@@ -18,14 +18,13 @@ final readonly class Connections
     {
         $connectedPerStore = [];
         foreach ($connections as $connection) {
-            $product = $connection->publicProduct;
-            $store = $product->identity->storeId;
-            foreach ($connectedPerStore[$store] ?? [] as $connected) {
-                if (!$equivalentOffers->areEquivalent($connected, $product)) {
-                    throw AmbiguousConnections::inStore($store);
-                }
+            $connectedPerStore[$connection->publicProduct->identity->storeId][] = $connection->publicProduct;
+        }
+
+        foreach ($connectedPerStore as $store => $connected) {
+            if (!$equivalentOffers->areAllEquivalent(...$connected)) {
+                throw AmbiguousConnections::inStore((string) $store);
             }
-            $connectedPerStore[$store][] = $product;
         }
 
         $this->connections = array_values($connections);
