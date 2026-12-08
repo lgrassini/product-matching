@@ -78,6 +78,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Trust level** *(ours)*: how far a GTIN can be trusted, based on its provenance, from highest to lowest: explicit, source-derived, inferred, derived from REF. The levels are ordered, so rules compare a GTIN's trust with a configured minimum.
 - **Confidence policy**: the configured, ordered rules that decide whether a pair becomes a connection automatically, a suggestion, or a non-match.
 - **Pair decision** *(ours)*: what the confidence policy decides for one pair: connection, suggestion or non-match, with the reason given by the rule that decided.
+- **Decided candidate** *(ours)*: a candidate with its pair decision and score. The ambiguity guard and the suggestion limit work on decided candidates.
 - **Non-match** *(ours)*: a pair decision meaning the two products are not the same. A valid result, not an error. Not to be confused with a reviewer's reject.
 - **Equivalent offer** *(ours)*: a public product that is the same product as another one in the same store, e.g. sold by another seller on a marketplace: same GTIN, same brand, no variant conflict and near-identical titles. Equivalent offers can all be connected to the same private product.
 - **Ambiguity guard** *(ours)*: if several public products in the same rival store qualify as a connection and they are not equivalent offers of each other, all of them are demoted to suggestions.
