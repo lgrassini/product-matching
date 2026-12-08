@@ -13,6 +13,7 @@ use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\MatchingRun;
 use ProductMatching\Matching\Domain\Decision\PolicyVersion;
+use ProductMatching\Matching\Domain\Decision\ReviewSnapshots;
 use ProductMatching\Matching\Domain\Decision\Scorer;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Evidence\Comparator;
@@ -39,6 +40,7 @@ final readonly class MatchPrivateProduct
         private SuggestionLimit $suggestionLimit,
         private Clock $clock,
         private PolicyVersion $policyVersion,
+        private ReviewSnapshots $reviewSnapshots,
     ) {
     }
 
@@ -60,7 +62,7 @@ final readonly class MatchPrivateProduct
         }
 
         return MatchingOutcome::of(
-            new MatchingRun($product->identity, $this->clock->now(), $this->policyVersion),
+            new MatchingRun($product->identity, $this->clock->now(), $this->policyVersion, $this->reviewSnapshots),
             $this->suggestionLimit,
             $this->guard->equivalentOffers,
             $rivalStoreIds,

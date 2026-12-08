@@ -8,7 +8,7 @@ use ProductMatching\Matching\Domain\Product\ProductIdentity;
 
 /**
  * One matching run for one private product: whose it is, when it ran and under which policy version.
- * Every match it proposes carries all three.
+ * Every match it proposes carries all three, and the review snapshot of its public product.
  */
 final readonly class MatchingRun
 {
@@ -16,6 +16,7 @@ final readonly class MatchingRun
         public ProductIdentity $privateIdentity,
         public \DateTimeImmutable $matchedAt,
         public PolicyVersion $policyVersion,
+        private ReviewSnapshots $reviewSnapshots,
     ) {
     }
 
@@ -29,6 +30,7 @@ final readonly class MatchingRun
             $candidate->score,
             $this->matchedAt,
             $this->policyVersion,
+            $this->reviewSnapshots->of($candidate->publicProduct->identity),
         );
     }
 }
