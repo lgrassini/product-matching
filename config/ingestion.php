@@ -12,6 +12,7 @@ declare(strict_types=1);
  * vocabulary: the aliases (D-015), each source spelling mapped to the model's spelling. Spellings are compared
  * once normalised, so case and punctuation do not matter. Only aliases seen in the sample data, and never an
  * ambiguous one: a missing alias costs a suggestion, a wrong one costs a false connection.
+ * A spelling that is not a valid brand or variant, or one spelling with two meanings, stops the run at load.
  */
 return [
     'key_mapping' => [
