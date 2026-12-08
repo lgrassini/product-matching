@@ -35,4 +35,9 @@ final readonly class PairDecision
     {
         return $this->kind === PairDecisionKind::Connection;
     }
+
+    public function isSuggestion(): bool
+    {
+        return $this->kind === PairDecisionKind::Suggestion;
+    }
 }
