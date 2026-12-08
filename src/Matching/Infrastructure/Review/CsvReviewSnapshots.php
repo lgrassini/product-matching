@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Infrastructure\Review;
 
+use ProductMatching\Matching\Domain\Decision\MissingReviewSnapshot;
 use ProductMatching\Matching\Domain\Decision\ReviewSnapshot;
 use ProductMatching\Matching\Domain\Decision\ReviewSnapshots;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
@@ -32,6 +33,8 @@ final class CsvReviewSnapshots implements ReviewSnapshots
 
     public function of(ProductIdentity $publicIdentity): ReviewSnapshot
     {
-        return $this->translator->toReviewSnapshot($this->file->rowAt($this->offsets[$publicIdentity->key()]));
+        $offset = $this->offsets[$publicIdentity->key()] ?? throw MissingReviewSnapshot::for($publicIdentity);
+
+        return $this->translator->toReviewSnapshot($this->file->rowAt($offset));
     }
 }
