@@ -7,6 +7,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Candidate\Candidate;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\CandidateSource;
 use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
@@ -49,6 +50,18 @@ final class SameBrandAndTitleTokensPassTest extends TestCase
 
         // "moab", in four products, is skipped; the MOAB 3 shares nothing else, the MOAB Speed 2 still shares "speed" and "2".
         self::assertEquals([$moabSpeed2], self::publicProducts($pass->candidatesFor($private, ['28349'])));
+    }
+
+    public function testItsCandidatesNameThisPassAsTheirSource(): void
+    {
+        // Real Buff Polar title from store 28349. The private title is made up.
+        $private = ProductBuilder::aProduct()->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+
+        $candidates = (new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(1000)))->candidatesFor($private, ['28349']);
+
+        self::assertEquals(new CandidateSource('same brand and title tokens'), $candidates[0]->source);
     }
 
     public function testWhenEverySharedTokenIsFrequentTheRarestOneIsStillUsed(): void
