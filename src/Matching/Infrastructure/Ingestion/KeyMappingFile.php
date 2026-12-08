@@ -21,8 +21,12 @@ final class KeyMappingFile
         $section = $configuration['key_mapping'];
         $brandKey = $section['brand_key'] ?? null;
         $trustByKey = $section['gtin_trust_by_key'] ?? null;
-        if (!is_string($brandKey) || !is_array($trustByKey)) {
-            throw new \UnexpectedValueException(sprintf('%s needs a brand_key and a gtin_trust_by_key list.', $path));
+        $derivedFromRefMarker = $section['derived_from_ref_marker'] ?? null;
+        if (!is_string($brandKey) || !is_array($trustByKey) || !is_string($derivedFromRefMarker)) {
+            throw new \UnexpectedValueException(sprintf(
+                '%s needs a brand_key, a gtin_trust_by_key list and a derived_from_ref_marker.',
+                $path,
+            ));
         }
 
         $gtinTrustByKey = [];
@@ -35,6 +39,6 @@ final class KeyMappingFile
             };
         }
 
-        return new KeyMapping($brandKey, $gtinTrustByKey);
+        return new KeyMapping($brandKey, $gtinTrustByKey, $derivedFromRefMarker);
     }
 }

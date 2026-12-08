@@ -7,6 +7,7 @@ declare(strict_types=1);
  *
  * key_mapping: what each attribute key means. The brand key, and the trust level of each GTIN key:
  * explicit, source-derived or inferred. Any other key, such as EAN_INVALID or MPN, is ignored.
+ * When a product carries the derived-from-REF marker, every GTIN it has is derived from REF, the lowest trust.
  */
 return [
     'key_mapping' => [
@@ -19,5 +20,6 @@ return [
             'SEARCH_BOX_EAN' => 'source-derived',
             'EAN_DEDUCTED' => 'inferred',
         ],
+        'derived_from_ref_marker' => 'EAN_FROM_REF',
     ],
 ];

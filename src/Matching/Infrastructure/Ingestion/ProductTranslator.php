@@ -12,9 +12,11 @@ use ProductMatching\Matching\Domain\Product\GtinClaims;
 use ProductMatching\Matching\Domain\Product\InvalidBrand;
 use ProductMatching\Matching\Domain\Product\InvalidGtin;
 use ProductMatching\Matching\Domain\Product\InvalidVariant;
+use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TitleTokens;
+use ProductMatching\Matching\Domain\Product\TrustLevel;
 use ProductMatching\Matching\Domain\Product\Variant;
 
 /**
@@ -34,19 +36,66 @@ final readonly class ProductTranslator
      */
     public function toPublicProduct(array $row): PublicProduct
     {
+        [$gtinClaims, $brand, $variant] = $this->featuresOf($row);
+
+        return new PublicProduct(
+            new ProductIdentity($row['StoreID'], $row['Code'], $row['SubCode']),
+            $gtinClaims,
+            $brand,
+            new TitleTokens($row['Title']),
+            $variant,
+            new CategoryTags($row['CategoryTags']),
+        );
+    }
+
+    /**
+     * @param array<string, string> $row
+     */
+    public function toPrivateProduct(array $row): PrivateProduct
+    {
+        [$gtinClaims, $brand, $variant] = $this->featuresOf($row);
+
+        return new PrivateProduct(
+            new ProductIdentity($row['StoreID'], $row['Code'], $row['SubCode']),
+            $gtinClaims,
+            $brand,
+            new TitleTokens($row['Title']),
+            $variant,
+            new CategoryTags($row['CategoryTags']),
+        );
+    }
+
+    /**
+     * The GTIN claims and the brand read from the Attributes column, and the variant read from SubTitle.
+     * When the derived-from-REF marker is present, every GTIN of the product is derived from REF.
+     *
+     * @param array<string, string> $row
+     *
+     * @return array{GtinClaims, ?Brand, ?Variant}
+     */
+    private function featuresOf(array $row): array
+    {
         $brand = null;
-        $claims = [];
+        $gtins = [];
+        $derivedFromRef = false;
         foreach ($this->attributesParser->parse($row['Attributes']) as [$key, $value]) {
             try {
                 if ($key === $this->keyMapping->brandKey) {
                     $brand = new Brand($value);
+                } elseif ($key === $this->keyMapping->derivedFromRefMarker) {
+                    $derivedFromRef = true;
                 } elseif (isset($this->keyMapping->gtinTrustByKey[$key])) {
-                    $claims[] = new GtinClaim(new Gtin($value), $this->keyMapping->gtinTrustByKey[$key], $key);
+                    $gtins[] = [new Gtin($value), $this->keyMapping->gtinTrustByKey[$key], $key];
                 }
             } catch (InvalidBrand | InvalidGtin) {
                 // Bad content: the value is dropped and the product continues without it.
             }
         }
+
+        $claims = array_map(
+            static fn (array $gtin): GtinClaim => new GtinClaim($gtin[0], $derivedFromRef ? TrustLevel::DerivedFromRef : $gtin[1], $gtin[2]),
+            $gtins,
+        );
 
         try {
             $variant = new Variant($row['SubTitle']);
@@ -54,13 +103,6 @@ final readonly class ProductTranslator
             $variant = null;
         }
 
-        return new PublicProduct(
-            new ProductIdentity($row['StoreID'], $row['Code'], $row['SubCode']),
-            new GtinClaims(...$claims),
-            $brand,
-            new TitleTokens($row['Title']),
-            $variant,
-            new CategoryTags($row['CategoryTags']),
-        );
+        return [new GtinClaims(...$claims), $brand, $variant];
     }
 }

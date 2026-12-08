@@ -158,7 +158,7 @@ final class ProductTranslatorTest extends TestCase
     {
         return new ProductTranslator(
             new AttributesParser(),
-            new KeyMapping('#brand#', ['EAN' => TrustLevel::Explicit, 'EAN_DEDUCTED' => TrustLevel::Inferred]),
+            new KeyMapping('#brand#', ['EAN' => TrustLevel::Explicit, 'EAN_DEDUCTED' => TrustLevel::Inferred], 'EAN_FROM_REF'),
         );
     }
 }

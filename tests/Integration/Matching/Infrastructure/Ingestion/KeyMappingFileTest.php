@@ -22,7 +22,7 @@ final class KeyMappingFileTest extends TestCase
                 'GOOGLE_EAN' => TrustLevel::SourceDerived,
                 'SEARCH_BOX_EAN' => TrustLevel::SourceDerived,
                 'EAN_DEDUCTED' => TrustLevel::Inferred,
-            ]),
+            ], 'EAN_FROM_REF'),
             KeyMappingFile::load(__DIR__ . '/../../../../../config/ingestion.php'),
         );
     }
