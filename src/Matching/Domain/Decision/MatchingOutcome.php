@@ -10,11 +10,8 @@ namespace ProductMatching\Matching\Domain\Decision;
  */
 final readonly class MatchingOutcome
 {
-    /**
-     * @param list<DecidedCandidate> $connections
-     */
     private function __construct(
-        private array $connections,
+        private Connections $connections,
         private Suggestions $suggestions,
     ) {
     }
@@ -31,7 +28,7 @@ final readonly class MatchingOutcome
             }
         }
 
-        return new self($connections, new Suggestions($suggestionLimit, ...$suggestions));
+        return new self(new Connections(...$connections), new Suggestions($suggestionLimit, ...$suggestions));
     }
 
     /**
@@ -39,7 +36,7 @@ final readonly class MatchingOutcome
      */
     public function connections(): array
     {
-        return $this->connections;
+        return $this->connections->toList();
     }
 
     /**
