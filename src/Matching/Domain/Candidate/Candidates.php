@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Domain\Candidate;
 
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
@@ -19,7 +18,7 @@ final readonly class Candidates
     {
         $unique = [];
         foreach ($found as $product) {
-            $unique[self::keyOf($product->identity)] ??= $product;
+            $unique[$product->identity->key()] ??= $product;
         }
 
         $this->candidates = array_values($unique);
@@ -31,10 +30,5 @@ final readonly class Candidates
     public function toList(): array
     {
         return $this->candidates;
-    }
-
-    private static function keyOf(ProductIdentity $identity): string
-    {
-        return json_encode([$identity->storeId, $identity->code, $identity->subCode], JSON_THROW_ON_ERROR);
     }
 }

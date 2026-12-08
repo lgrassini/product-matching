@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ProductMatching\Matching\Domain\Candidate;
 
 use ProductMatching\Matching\Domain\Product\PrivateProduct;
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
@@ -43,7 +42,7 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
         $sharedTokens = [];
         foreach ($product->titleTokens->tokens as $token) {
             foreach ($this->index->withBrandAndTitleToken($storeId, $product->brand, $token) as $candidate) {
-                $key = self::keyOf($candidate->identity);
+                $key = $candidate->identity->key();
                 $products[$key] = $candidate;
                 $sharedTokens[$key] = ($sharedTokens[$key] ?? 0) + 1;
             }
@@ -55,10 +54,5 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
             static fn (string $key): PublicProduct => $products[$key],
             array_keys($sharedTokens),
         );
-    }
-
-    private static function keyOf(ProductIdentity $identity): string
-    {
-        return json_encode([$identity->storeId, $identity->code, $identity->subCode], JSON_THROW_ON_ERROR);
     }
 }
