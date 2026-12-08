@@ -8,7 +8,7 @@ namespace ProductMatching\Matching\Domain\Decision;
  * Policy over all the decided candidates of one private product: a connection must be the only one in its rival store.
  * Several connections in one store are all demoted to suggestions. Equivalent offers are designed only.
  */
-final class AmbiguityGuard
+final readonly class AmbiguityGuard
 {
     /**
      * @return list<DecidedCandidate>
