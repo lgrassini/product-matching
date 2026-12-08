@@ -46,11 +46,11 @@ final readonly class ProductFileReader
     }
 
     /**
-     * @return \Generator<int, PublicProduct>
+     * @return \Generator<int, PublicProduct> byte offset of its row => public product
      */
     public function eligiblePublicProducts(): \Generator
     {
-        foreach ($this->csvFileReader->rows() as $row) {
+        foreach ($this->csvFileReader->rows() as $offset => $row) {
             try {
                 $product = $this->translator->toPublicProduct($row);
             } catch (InvalidProductIdentity) {
@@ -59,7 +59,7 @@ final readonly class ProductFileReader
             }
 
             if ($this->candidateEligibility->isSatisfiedBy($product)) {
-                yield $product;
+                yield $offset => $product;
             }
         }
     }

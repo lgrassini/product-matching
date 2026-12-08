@@ -13,7 +13,7 @@ Private products (`private_products.csv`, store 77210):
 
 Public products (`public_products.csv`):
 
-- Merrell MOAB 3 Gore-Tex, sizes 41.5, 46.5 and 47 (store 28349): one inferred EAN (`EAN_DEDUCTED`) for all three sizes. Only size 47 should be connected.
+- Merrell MOAB 3 Gore-Tex, sizes 41.5, 46.5 and 47 (store 28349): one inferred EAN (`EAN_DEDUCTED`) for all three sizes. Sizes 41.5 and 46.5 conflict on size. Size 47 is only a suggestion: the EAN is inferred and the titles share too few words for a connection.
 - Baouw purée (stores 28349, 28843 and 28510): the same explicit EAN. Store 28349 has broken text encoding.
 - Michelin Protek Max, three sizes (store 28843): `Active` is 0, so never candidates.
 - Two Harbinger gloves (store 28843): same brand, different EANs, so a GTIN conflict.

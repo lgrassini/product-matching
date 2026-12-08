@@ -1,0 +1,15 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use ProductMatching\Matching\Infrastructure\Cli\MatchCommand;
+
+require __DIR__ . '/../vendor/autoload.php';
+
+if ($argc !== 3) {
+    fwrite(STDERR, "Usage: bin/match <private products CSV> <public products CSV>\n");
+    exit(2);
+}
+
+exit(new MatchCommand(__DIR__ . '/../config/ingestion.php', __DIR__ . '/../config/matching.php')->run($argv[1], $argv[2], STDOUT, STDERR));
