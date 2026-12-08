@@ -161,6 +161,18 @@ final class ProductTranslatorTest extends TestCase
         ];
     }
 
+    public function testARowWithoutAColumnTheTranslatorReadsIsRefused(): void
+    {
+        // A file whose header lacks Active would otherwise make every product inactive, silently.
+        $row = self::merrellRow();
+        unset($row['Active']);
+
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Active');
+
+        self::translator()->toPublicProduct($row);
+    }
+
     /**
      * @return array<string, string>
      */

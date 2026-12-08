@@ -22,9 +22,13 @@ use ProductMatching\Matching\Domain\Product\Variant;
 /**
  * Anti-Corruption Layer: turns a raw row into a product of the Matching model, using the key mapping and the vocabulary.
  * Bad content (an invalid GTIN, brand or variant) is dropped, and the product continues without it.
+ * A row without a column the translator reads is refused: the file itself is wrong, so the run must stop.
  */
 final readonly class ProductTranslator
 {
+    private const array PRODUCT_COLUMNS = ['StoreID', 'Code', 'SubCode', 'Title', 'SubTitle', 'Attributes', 'CategoryTags'];
+    private const array PUBLIC_PRODUCT_COLUMNS = [...self::PRODUCT_COLUMNS, 'Active'];
+
     public function __construct(
         private AttributesParser $attributesParser,
         private KeyMapping $keyMapping,
@@ -37,6 +41,7 @@ final readonly class ProductTranslator
      */
     public function toPublicProduct(array $row): PublicProduct
     {
+        self::requireColumns($row, self::PUBLIC_PRODUCT_COLUMNS);
         [$gtinClaims, $brand, $variant] = $this->featuresOf($row);
 
         return new PublicProduct(
@@ -55,6 +60,7 @@ final readonly class ProductTranslator
      */
     public function toPrivateProduct(array $row): PrivateProduct
     {
+        self::requireColumns($row, self::PRODUCT_COLUMNS);
         [$gtinClaims, $brand, $variant] = $this->featuresOf($row);
 
         return new PrivateProduct(
@@ -65,6 +71,18 @@ final readonly class ProductTranslator
             $variant,
             new CategoryTags($row['CategoryTags']),
         );
+    }
+
+    /**
+     * @param array<string, string> $row
+     * @param list<string>          $columns
+     */
+    private static function requireColumns(array $row, array $columns): void
+    {
+        $missing = array_diff($columns, array_keys($row));
+        if ($missing !== []) {
+            throw new \UnexpectedValueException(sprintf('A row has no %s column.', implode(', ', $missing)));
+        }
     }
 
     /**
