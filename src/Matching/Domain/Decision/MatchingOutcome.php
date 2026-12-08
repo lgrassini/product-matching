@@ -115,6 +115,8 @@ final readonly class MatchingOutcome
             static fn (DecidedCandidate $candidate): ProductMatch => new ProductMatch(
                 new MatchIdentity($privateIdentity, $candidate->publicProduct->identity),
                 $candidate->decision,
+                $candidate->source,
+                $candidate->evidence,
                 $candidate->score,
             ),
             $decided,

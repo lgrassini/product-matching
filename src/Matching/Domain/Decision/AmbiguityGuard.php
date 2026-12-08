@@ -43,11 +43,7 @@ final readonly class AmbiguityGuard
             $isAmbiguous = $candidate->decision->isConnection()
                 && isset($ambiguousStores[$candidate->publicProduct->identity->storeId]);
             $decided[] = $isAmbiguous
-                ? new DecidedCandidate(
-                    $candidate->publicProduct,
-                    PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule),
-                    $candidate->score,
-                )
+                ? $candidate->withDecision(PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule))
                 : $candidate;
         }
 
