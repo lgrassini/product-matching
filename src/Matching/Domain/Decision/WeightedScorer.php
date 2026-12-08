@@ -9,6 +9,7 @@ use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 
 /**
  * The weighted average of the known evidence. Unknown evidence is left out, so it neither helps nor hurts.
+ * With no known weighted evidence the score is 0: nothing supports the pair.
  * The weights are configuration, one per evidence kind.
  */
 final readonly class WeightedScorer implements Scorer
@@ -41,6 +42,10 @@ final readonly class WeightedScorer implements Scorer
             }
             $weightedSupport += $weight * $support;
             $knownWeight += $weight;
+        }
+
+        if ($knownWeight === 0.0) {
+            return new Score(0.0);
         }
 
         return new Score($weightedSupport / $knownWeight);
