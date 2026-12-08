@@ -48,15 +48,29 @@ final class MatchPrivateProductTest extends TestCase
         $outcome = self::matchPrivateProduct($index)->match($private, ['28349', '28843']);
 
         // Polar: (4 × 1 + 2 × 1 + 3 × 4/5 + 1 × 0) / 10 = 0.84, and its trusted EAN agrees.
-        self::assertEquals(
-            [new DecidedCandidate(new ProductIdentity('28349', '100072', ''), PairDecision::connection('trusted GTIN agrees'), new Score(0.84))],
+        self::assertDecided(
+            [new ProductIdentity('28349', '100072', ''), PairDecision::connection('trusted GTIN agrees'), 0.84],
             $outcome->connections(),
         );
         // No GTIN on the public side: (2 × 1 + 3 × 4/7 + 1 × 0) / 6 = 13/21. DryFlx, (2 + 3 × 1/9) / 6 ≈ 0.39, is a non-match and dropped.
-        self::assertEquals(
-            [new DecidedCandidate(new ProductIdentity('28843', 'buff-polar', ''), PairDecision::suggestion('score reaches the minimum'), new Score(13 / 21))],
+        self::assertDecided(
+            [new ProductIdentity('28843', 'buff-polar', ''), PairDecision::suggestion('score reaches the minimum'), 13 / 21],
             $outcome->suggestions(),
         );
+    }
+
+    /**
+     * Scores are floats, so they are compared with a small delta.
+     *
+     * @param array{ProductIdentity, PairDecision, float} $expected
+     * @param list<DecidedCandidate> $actual
+     */
+    private static function assertDecided(array $expected, array $actual): void
+    {
+        self::assertCount(1, $actual);
+        self::assertEquals($expected[0], $actual[0]->publicProduct);
+        self::assertEquals($expected[1], $actual[0]->decision);
+        self::assertEqualsWithDelta($expected[2], $actual[0]->score->value, 0.0001);
     }
 
     /**
