@@ -19,6 +19,7 @@ use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\MinimumTitleSimilarity;
+use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -54,12 +55,12 @@ final class MatchPrivateProductTest extends TestCase
 
         // Polar: (4 × 1 + 2 × 1 + 3 × 4/5 + 1 × 0) / 10 = 0.84, and its trusted EAN agrees.
         self::assertDecided(
-            [new ProductIdentity('28349', '100072', ''), PairDecision::connection('trusted GTIN agrees'), 0.84],
+            [new ProductIdentity('28349', '100072', ''), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), 0.84],
             $outcome->connections(),
         );
         // No GTIN on the public side: (2 × 1 + 3 × 4/7 + 1 × 0) / 6 = 13/21. DryFlx, (2 + 3 × 1/9) / 6 ≈ 0.39, is a non-match and dropped.
         self::assertDecided(
-            [new ProductIdentity('28843', 'buff-polar', ''), PairDecision::suggestion('score reaches the minimum'), 13 / 21],
+            [new ProductIdentity('28843', 'buff-polar', ''), PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision), 13 / 21],
             $outcome->suggestions(),
         );
     }
@@ -91,8 +92,8 @@ final class MatchPrivateProductTest extends TestCase
 
         self::assertEquals(
             [
-                [new ProductIdentity('28843', '2895345', ''), PairDecision::connection('trusted GTIN agrees')],
-                [new ProductIdentity('28843', '2287988', ''), PairDecision::connection('trusted GTIN agrees')],
+                [new ProductIdentity('28843', '2895345', ''), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule)],
+                [new ProductIdentity('28843', '2287988', ''), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule)],
             ],
             array_map(
                 static fn (DecidedCandidate $connection): array => [$connection->publicProduct->identity, $connection->decision],

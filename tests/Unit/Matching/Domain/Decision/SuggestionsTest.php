@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -30,7 +31,7 @@ final class SuggestionsTest extends TestCase
     {
         return new DecidedCandidate(
             ProductBuilder::aProduct()->withIdentity($storeId, $code)->buildPublic(),
-            PairDecision::suggestion('score reaches the minimum'),
+            PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision),
             new Score($score),
         );
     }
