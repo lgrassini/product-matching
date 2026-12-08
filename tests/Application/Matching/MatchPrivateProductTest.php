@@ -40,9 +40,12 @@ use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
 use ProductMatching\Tests\Builder\ProductBuilder;
+use ProductMatching\Tests\Double\FrozenClock;
 
 final class MatchPrivateProductTest extends TestCase
 {
+    private const string NOW = '2026-12-08T10:00:00+00:00';
+
     public function testItConnectsSuggestsAndDropsNonMatchesAcrossRivalStoresWithTheirReasons(): void
     {
         // Real Buff products and EAN from store 28349. The private title and the product in store 28843 are made up.
@@ -77,6 +80,20 @@ final class MatchPrivateProductTest extends TestCase
 
         self::assertEquals(new CandidateSource('same GTIN', 'same brand and title tokens'), $connection->source);
         self::assertSame('GOOGLE_EAN', $connection->evidence->get(GtinEvidence::class)->publicClaim?->provenance);
+    }
+
+    public function testEachMatchIsStampedWithTheTimeFromTheClock(): void
+    {
+        // Buff Polar connects in store 28349 and is suggested in store 28843, as in the first test.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+        $index->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28349', '28843']);
+
+        self::assertEquals(new \DateTimeImmutable(self::NOW), $outcome->connections()[0]->matchedAt);
+        self::assertEquals(new \DateTimeImmutable(self::NOW), $outcome->suggestions()[0]->matchedAt);
     }
 
     public function testARivalStoreWithNoCandidatesIsReportedApartFromOneWithOnlyNonMatches(): void
@@ -148,7 +165,7 @@ final class MatchPrivateProductTest extends TestCase
 
     /**
      * Made-up configuration: K 10, frequent-token cutoff 1,000, equivalence threshold 0.8, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
-     * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5.
+     * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5. The clock is frozen.
      */
     private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
     {
@@ -174,6 +191,7 @@ final class MatchPrivateProductTest extends TestCase
             ),
             new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8))),
             new SuggestionLimit(5),
+            new FrozenClock(new \DateTimeImmutable(self::NOW)),
         );
     }
 }
