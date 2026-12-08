@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Integration\Matching\Infrastructure\Ingestion;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Decision\ReviewSnapshot;
 use ProductMatching\Matching\Domain\Product\Brand;
 use ProductMatching\Matching\Domain\Product\CategoryTags;
 use ProductMatching\Matching\Domain\Product\Gtin;
@@ -50,6 +51,30 @@ final class ProductTranslatorTest extends TestCase
                 true,
             ),
             self::translator()->toPublicProduct($row),
+        );
+    }
+
+    public function testAPublicRowGivesTheReviewSnapshotAsTheStoreWroteIt(): void
+    {
+        // The real row of Buff Polar Solid Black in store 28349 (only the columns the snapshot reads). PhotoURL holds
+        // the photo's hash, URL, width, height and size; the reviewer needs the URL.
+        $row = [
+            'Title' => 'Buff - Polar Solid Black',
+            'URL' => 'https://www.i-run.fr/accessoires/Bonnets-Gants_c1072/Buff_m180/Buff-Polar-Solid-Black_Buff_fiche_100100.html',
+            'PhotoURL' => 'b95c15e58658e54b9d64fb44b21b785c=>https://photo.i-run.com/buff-polar-solid-black-accessoires-428906-1-z.jpg=>765=>518=>24631',
+            'Price' => '10.0',
+            'Currency' => 'eur',
+        ];
+
+        self::assertEquals(
+            new ReviewSnapshot(
+                'Buff - Polar Solid Black',
+                'https://www.i-run.fr/accessoires/Bonnets-Gants_c1072/Buff_m180/Buff-Polar-Solid-Black_Buff_fiche_100100.html',
+                'https://photo.i-run.com/buff-polar-solid-black-accessoires-428906-1-z.jpg',
+                '10.0',
+                'eur',
+            ),
+            self::translator()->toReviewSnapshot($row),
         );
     }
 
