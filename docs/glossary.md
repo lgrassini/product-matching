@@ -86,6 +86,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Decided candidate** *(ours)*: a candidate with its pair decision and score. The ambiguity guard and the suggestion limit work on decided candidates.
 - **Non-match** *(ours)*: a pair decision meaning the two products are not the same. A valid result, not an error. Not to be confused with a reviewer's reject.
 - **Equivalent offer** *(ours)*: a public product that is the same product as another one in the same store, e.g. sold by another seller on a marketplace: same GTIN, same brand, no variant conflict and near-identical titles. Equivalent offers can all be connected to the same private product.
+- **Minimum title similarity** *(ours)*: the least title similarity a less trusted GTIN agreement (e.g. an inferred EAN) needs, with an agreeing brand, to become a connection, from 0 to 1. Injected configuration.
 - **Equivalence threshold** *(ours)*: the least title similarity two public products in one store need to count as equivalent offers, from 0 to 1. Injected configuration.
 - **Ambiguity guard** *(ours)*: if several public products in the same rival store qualify as a connection and they are not equivalent offers of each other, all of them are demoted to suggestions.
 

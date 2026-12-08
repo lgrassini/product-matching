@@ -18,6 +18,7 @@ use ProductMatching\Matching\Domain\Decision\ContradictionRule;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
+use ProductMatching\Matching\Domain\Decision\MinimumTitleSimilarity;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -152,7 +153,7 @@ final class MatchPrivateProductTest extends TestCase
                     new ContradictionRule(),
                     new GtinConflictRule($minimumScore),
                     new TrustedGtinRule(TrustLevel::SourceDerived),
-                    new SupportedGtinRule(0.5),
+                    new SupportedGtinRule(new MinimumTitleSimilarity(0.5)),
                 ],
                 new MinimumScoreRule($minimumScore),
             ),
