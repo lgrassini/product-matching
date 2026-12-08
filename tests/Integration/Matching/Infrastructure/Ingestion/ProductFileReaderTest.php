@@ -5,21 +5,26 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Integration\Matching\Infrastructure\Ingestion;
 
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Candidate\CandidateEligibility;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
 use ProductMatching\Matching\Infrastructure\Ingestion\AttributesParser;
 use ProductMatching\Matching\Infrastructure\Ingestion\CsvFileReader;
 use ProductMatching\Matching\Infrastructure\Ingestion\KeyMapping;
+use ProductMatching\Matching\Infrastructure\Ingestion\KeyMappingFile;
 use ProductMatching\Matching\Infrastructure\Ingestion\ProductFileReader;
 use ProductMatching\Matching\Infrastructure\Ingestion\ProductTranslator;
 use ProductMatching\Matching\Infrastructure\Ingestion\SetAsideReason;
 use ProductMatching\Matching\Infrastructure\Ingestion\SetAsideRows;
 use ProductMatching\Matching\Infrastructure\Ingestion\Vocabulary;
+use ProductMatching\Matching\Infrastructure\Ingestion\VocabularyFile;
 
 final class ProductFileReaderTest extends TestCase
 {
     private const string PUBLIC_FIXTURE = __DIR__ . '/../../../../Fixtures/public_products.csv';
+
+    private const string CONFIGURATION = __DIR__ . '/../../../../../config/ingestion.php';
 
     private string $file;
 
@@ -64,6 +69,41 @@ final class ProductFileReaderTest extends TestCase
         self::assertSame(1, $setAsideRows->count(SetAsideReason::InvalidIdentity));
         self::assertSame(1, $setAsideRows->count(SetAsideReason::WrongNumberOfFields));
         self::assertSame(1, $setAsideRows->count(SetAsideReason::UnreadableEncoding));
+    }
+
+    public function testInactivePublicProductsAreNeverRead(): void
+    {
+        // The real public fixture, read with the shipped configuration. The three Michelin Protek Max tyres of
+        // store 28843 (code 281888) have Active 0, so the eligibility rule leaves them out.
+        $setAsideRows = new SetAsideRows();
+        $reader = new ProductFileReader(
+            new CsvFileReader(self::PUBLIC_FIXTURE, $setAsideRows),
+            new ProductTranslator(new AttributesParser(), KeyMappingFile::load(self::CONFIGURATION), VocabularyFile::load(self::CONFIGURATION)),
+            $setAsideRows,
+            new CandidateEligibility(),
+        );
+
+        $identities = array_map(
+            static fn (PublicProduct $product): ProductIdentity => $product->identity,
+            iterator_to_array($reader->publicProducts(), false),
+        );
+
+        self::assertEquals(
+            [
+                new ProductIdentity('28349', '165705', '165705-18'),
+                new ProductIdentity('28349', '165705', '165705-43'),
+                new ProductIdentity('28349', '165705', '165705-45'),
+                new ProductIdentity('28349', '108232', ''),
+                new ProductIdentity('28843', '2207843', ''),
+                new ProductIdentity('28510', '851886', ''),
+                new ProductIdentity('28843', '2806533', '2806538.0'),
+                new ProductIdentity('28843', '2094431', '2094430.0'),
+                new ProductIdentity('28349', '78931', '78931-10'),
+                new ProductIdentity('28349', '100044', ''),
+                new ProductIdentity('28349', '100072', ''),
+            ],
+            $identities,
+        );
     }
 
     /**
