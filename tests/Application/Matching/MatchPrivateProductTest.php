@@ -76,6 +76,31 @@ final class MatchPrivateProductTest extends TestCase
         self::assertSame(['28349'], $outcome->rivalStoresWithOnlyNonMatches());
     }
 
+    public function testEquivalentOffersInOneRivalStoreAllBecomeConnections(): void
+    {
+        // The two real TYR latex cap listings of store 28843 share their explicit EAN and brand, and their titles are
+        // near-identical, so the customer gets both prices. The private cap is made up: the private sample has no TYR.
+        $private = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('TYR')->withTitle('Bonnet de bain latex TYR blanc')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $cap = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('Tyr');
+        $index->add($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic());
+        $index->add($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28843']);
+
+        self::assertEquals(
+            [
+                [new ProductIdentity('28843', '2895345', ''), PairDecision::connection('trusted GTIN agrees')],
+                [new ProductIdentity('28843', '2287988', ''), PairDecision::connection('trusted GTIN agrees')],
+            ],
+            array_map(
+                static fn (DecidedCandidate $connection): array => [$connection->publicProduct->identity, $connection->decision],
+                $outcome->connections(),
+            ),
+        );
+        self::assertSame([], $outcome->suggestions());
+    }
+
     public function testNoRivalStoresGivesAnEmptyOutcome(): void
     {
         // Buff Polar and its real EAN in store 28349 would connect, but the customer follows no rival store.

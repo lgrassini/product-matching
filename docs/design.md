@@ -174,7 +174,7 @@ The most important matching cases, each covered by a test:
 - Category overlap → changes the score, never creates a connection on its own.
 - GTIN conflict → never a connection.
 - Brand conflict or variant conflict → non-match, even if the GTIN agrees.
-- Three equivalent offers of one product in one rival store (e.g. marketplace sellers) → three connections (designed only; the prototype makes them three suggestions).
+- Equivalent offers of one product in one rival store (e.g. marketplace sellers) → all connections (application). Offers that are not all equivalent of each other → all suggestions (unit).
 - Two qualifying products in one rival store that differ from each other (e.g. two products sharing a wrong EAN) → both suggestions (ambiguity guard).
 - More suggestions than the limit across rival stores → only the top N kept.
 - Inactive public products → never candidates.
