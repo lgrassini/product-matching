@@ -59,6 +59,21 @@ final class WeightedScorerTest extends TestCase
         ];
     }
 
+    public function testWithNoKnownWeightedEvidenceTheScoreIsZero(): void
+    {
+        // Made-up weights on the GTIN and the brand only; both are unknown, as for a public product with neither.
+        $scorer = new WeightedScorer([GtinEvidence::class => 4.0, BrandEvidence::class => 2.0]);
+
+        $score = $scorer->score(new PairEvidence(
+            GtinEvidence::unknown(),
+            BrandEvidence::unknown(),
+            new TitleEvidence(0.8),
+            new CategoryEvidence(0.5),
+        ));
+
+        self::assertSame(0.0, $score->value);
+    }
+
     /**
      * @param array<class-string<Evidence>, float> $weights
      */
