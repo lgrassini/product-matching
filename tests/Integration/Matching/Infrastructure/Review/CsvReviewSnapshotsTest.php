@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Integration\Matching\Infrastructure\Review;
 
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Decision\MissingReviewSnapshot;
 use ProductMatching\Matching\Domain\Decision\ReviewSnapshot;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
@@ -40,5 +41,19 @@ final class CsvReviewSnapshotsTest extends TestCase
             ),
             $snapshots->of(new ProductIdentity('28349', '100072', '')),
         );
+    }
+
+    public function testAPublicProductWithNoOffsetIsReported(): void
+    {
+        // Buff Polar's identity in store 28349, never added: a matched product the loader did not keep.
+        $snapshots = new CsvReviewSnapshots(
+            new CsvFileReader(self::PUBLIC_FIXTURE, new SetAsideRows()),
+            new ProductTranslator(new AttributesParser(), new KeyMapping('#brand#', ['EAN' => TrustLevel::Explicit], 'EAN_FROM_REF'), new Vocabulary([], [])),
+        );
+
+        $this->expectException(MissingReviewSnapshot::class);
+        $this->expectExceptionMessage('No review snapshot for public product ["28349","100072",""].');
+
+        $snapshots->of(new ProductIdentity('28349', '100072', ''));
     }
 }
