@@ -47,6 +47,7 @@ final class ProductTranslatorTest extends TestCase
                 new TitleTokens('Merrell - MOAB 3 Gore-Tex'),
                 new Variant('47'),
                 new CategoryTags('chaussures homme|randonn?e|merrell|'),
+                true,
             ),
             self::translator()->toPublicProduct($row),
         );
@@ -186,6 +187,7 @@ final class ProductTranslatorTest extends TestCase
             new TitleTokens('Merrell - MOAB 3 Gore-Tex'),
             $variant,
             new CategoryTags('chaussures homme|randonn?e|merrell|'),
+            true,
         );
     }
 

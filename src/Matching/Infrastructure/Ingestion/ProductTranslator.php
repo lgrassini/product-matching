@@ -46,6 +46,7 @@ final readonly class ProductTranslator
             new TitleTokens($row['Title']),
             $variant,
             new CategoryTags($row['CategoryTags']),
+            true,
         );
     }
 
