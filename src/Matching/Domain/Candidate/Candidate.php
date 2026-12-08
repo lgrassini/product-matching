@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Matching\Domain\Candidate;
+
+use ProductMatching\Matching\Domain\Product\PublicProduct;
+
+/**
+ * A public product worth comparing to a private product, as a pass found it.
+ */
+final readonly class Candidate
+{
+    public function __construct(
+        public PublicProduct $publicProduct,
+    ) {
+    }
+}

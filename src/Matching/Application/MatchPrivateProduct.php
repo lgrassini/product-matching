@@ -48,9 +48,9 @@ final readonly class MatchPrivateProduct
 
         $decided = [];
         foreach ((new Candidates(...$found))->toList() as $candidate) {
-            $evidence = PairEvidence::collect($product, $candidate, ...$this->comparators);
+            $evidence = PairEvidence::collect($product, $candidate->publicProduct, ...$this->comparators);
             $score = $this->scorer->score($evidence);
-            $decided[] = new DecidedCandidate($candidate, $this->policy->decide($evidence, $score), $score);
+            $decided[] = new DecidedCandidate($candidate->publicProduct, $this->policy->decide($evidence, $score), $score);
         }
 
         return MatchingOutcome::of(

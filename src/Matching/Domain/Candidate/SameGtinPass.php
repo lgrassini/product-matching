@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ProductMatching\Matching\Domain\Candidate;
 
 use ProductMatching\Matching\Domain\Product\PrivateProduct;
-use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
  * Pass A: the public products that share a GTIN with the private product, at most K per rival store.
@@ -26,7 +25,9 @@ final readonly class SameGtinPass implements CandidateGenerator
         foreach ($rivalStoreIds as $storeId) {
             $found = [];
             foreach ($product->gtinClaims->withoutRestrictedCirculationNumbers() as $claim) {
-                array_push($found, ...$this->index->withGtin($storeId, $claim->gtin));
+                foreach ($this->index->withGtin($storeId, $claim->gtin) as $publicProduct) {
+                    $found[] = new Candidate($publicProduct);
+                }
             }
             $inStore = (new Candidates(...$found))->toList();
             array_push($candidates, ...array_slice($inStore, 0, $this->limit->value));

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 
 use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Candidate\Candidate;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
 use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\Candidates;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
+use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Infrastructure\Index\InMemoryProductIndex;
 use ProductMatching\Tests\Builder\ProductBuilder;
 
@@ -32,6 +34,16 @@ final class CandidatesTest extends TestCase
             ...(new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(1000)))->candidatesFor($private, ['28349']),
         );
 
-        self::assertEquals([$polar, $dryFlx], $candidates->toList());
+        self::assertEquals([$polar, $dryFlx], self::publicProducts($candidates->toList()));
+    }
+
+    /**
+     * @param list<Candidate> $candidates
+     *
+     * @return list<PublicProduct>
+     */
+    private static function publicProducts(array $candidates): array
+    {
+        return array_map(static fn (Candidate $candidate): PublicProduct => $candidate->publicProduct, $candidates);
     }
 }
