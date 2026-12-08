@@ -8,7 +8,8 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
  * Policy over all the decided candidates of one private product: several connections in one rival store stay
- * connections only when they are equivalent offers (D-012). Otherwise they are all demoted to suggestions.
+ * connections only when they are all equivalent offers of each other (D-012). Otherwise they are all demoted to
+ * suggestions.
  */
 final readonly class AmbiguityGuard
 {
@@ -53,14 +54,18 @@ final readonly class AmbiguityGuard
     }
 
     /**
-     * @param non-empty-list<PublicProduct> $connected
+     * Every pair is compared: title similarity is not transitive, so two products close to a third can still differ.
+     * The connections of one store are bounded by K per pass, so the pairs stay few.
+     *
+     * @param list<PublicProduct> $connected
      */
     private function areEquivalentOffers(array $connected): bool
     {
-        $first = $connected[0];
-        foreach (array_slice($connected, 1) as $product) {
-            if (!$this->equivalentOffers->areEquivalent($first, $product)) {
-                return false;
+        foreach ($connected as $index => $product) {
+            foreach (array_slice($connected, $index + 1) as $other) {
+                if (!$this->equivalentOffers->areEquivalent($product, $other)) {
+                    return false;
+                }
             }
         }
 
