@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
+
+use PHPUnit\Framework\TestCase;
+use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
+use ProductMatching\Matching\Domain\Decision\PairDecision;
+use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Matching\Domain\Product\ProductIdentity;
+
+final class MatchingOutcomeTest extends TestCase
+{
+    public function testItKeepsTheConnectionsAndTheTopSuggestionsAndDropsTheNonMatches(): void
+    {
+        // Real store IDs from the sample, made-up product codes and suggestion limit.
+        $connection = self::decided('28843', 'moab-47', PairDecision::connection('trusted GTIN agrees'), 0.8);
+        $weakSuggestion = self::decided('28349', 'moab-46', PairDecision::suggestion('score above the minimum'), 0.6);
+        $strongSuggestion = self::decided('28349', 'moab-45', PairDecision::suggestion('score above the minimum'), 0.7);
+        $nonMatch = self::decided('28349', 'moab-44', PairDecision::nonMatch('score below the minimum'), 0.2);
+
+        $outcome = MatchingOutcome::of(1, $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
+
+        self::assertEquals([$connection], $outcome->connections());
+        self::assertEquals([$strongSuggestion], $outcome->suggestions());
+    }
+
+    private static function decided(string $storeId, string $code, PairDecision $decision, float $score): DecidedCandidate
+    {
+        return new DecidedCandidate(new ProductIdentity($storeId, $code, ''), $decision, new Score($score));
+    }
+}
