@@ -28,4 +28,9 @@ final readonly class BrandEvidence implements Evidence
     {
         return new self(Agreement::Conflict);
     }
+
+    public function support(): ?float
+    {
+        return $this->agreement->support();
+    }
 }

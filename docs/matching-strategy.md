@@ -40,13 +40,15 @@ Each evidence kind has its own comparator, so a new kind is a new class.
 
 The decision has three stages. Connection, suggestion and non-match follow the match / possible match / non-match decision of record linkage [1]. All three are valid results, not errors. Each carries a human-readable reason.
 
+**The score.** A pair's score is the weighted average of its known evidence: an agreement counts 1, a conflict 0, title and category their similarity. Unknown evidence is left out, so a missing GTIN neither helps nor hurts. When none of the weighted evidence is known, the score is 0: nothing supports the pair. The weights are configuration: one positive weight per evidence kind. The score ranks suggestions and is compared with the minimum score.
+
 **Per pair: the confidence policy.** An ordered list of rules (Chain of Responsibility); the first rule that applies decides. A new rule is a new class.
 
 1. **Non-match** on a hard contradiction: brand conflict or variant conflict.
-2. **GTIN conflict**: suggestion if above the minimum score, otherwise non-match. Never a connection: one product can carry several GTINs, so a conflict is a doubt, not a proof.
+2. **GTIN conflict**: suggestion if the score reaches the minimum, otherwise non-match. Never a connection: one product can carry several GTINs, so a conflict is a doubt, not a proof.
 3. **Connection** when a GTIN agrees and its trust level is at least the configured minimum (default: source-derived).
 4. **Connection** when only a less trusted GTIN agrees (e.g. inferred), provided the brand agrees and the titles are similar. A GTIN derived from a REF never qualifies: it can only support a suggestion.
-5. **Suggestion** for the remaining pairs above a minimum score; otherwise **non-match**.
+5. **Suggestion** for the remaining pairs whose score reaches the minimum; otherwise **non-match**.
 
 **Per rival store: the ambiguity guard.** If several public products in the same rival store qualify as a connection, they all stay connections only if they are **equivalent offers** of each other: same GTIN, same brand, no variant conflict, and titles at least as similar as the configured equivalence threshold. The typical case is one product sold by several sellers on a marketplace, which gives the customer every seller's price. Otherwise all of them become suggestions: in the sample, two different Buff neck warmers in one store share one EAN. This is its own policy, not a rule in the chain, because it must see every pair at once.
 
@@ -64,6 +66,7 @@ Implemented:
 
 Designed only:
 
+- the equivalent offers specification: the prototype's ambiguity guard demotes every rival store where several public products qualify ([D-012](decisions.md))
 - REF/MPN blocking scoped by brand (the sample's MPNs are often scraped junk)
 - weights learned from reviewer decisions (Fellegi–Sunter m/u probabilities [1] or a classifier), possibly bootstrapped with GTINs as weak labels [3]
 - embedding-based candidate generation (ANN search) for products with poor titles

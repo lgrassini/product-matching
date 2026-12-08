@@ -13,4 +13,9 @@ final readonly class CategoryEvidence implements Evidence
         public float $overlap,
     ) {
     }
+
+    public function support(): float
+    {
+        return $this->overlap;
+    }
 }
