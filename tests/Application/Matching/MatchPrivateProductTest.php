@@ -40,6 +40,7 @@ use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
 use ProductMatching\Matching\Domain\Evidence\VariantComparator;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
+use ProductMatching\Matching\Infrastructure\RivalStore\InMemoryRivalStores;
 use ProductMatching\Tests\Builder\ProductBuilder;
 use ProductMatching\Tests\Builder\PublicCatalogue;
 use ProductMatching\Tests\Double\FrozenClock;
@@ -57,7 +58,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic());
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
 
-        $outcome = self::matchPrivateProduct($catalogue)->match($private, ['28349', '28843']);
+        $outcome = self::matchPrivateProduct($catalogue, ['store' => ['28349', '28843']])->match($private);
 
         // Polar: (4 × 1 + 2 × 1 + 3 × 4/5 + 1 × 0) / 10 = 0.84, and its trusted EAN agrees.
         self::assertDecided(
@@ -78,7 +79,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue = new PublicCatalogue();
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161', TrustLevel::SourceDerived, 'GOOGLE_EAN')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
 
-        $connection = self::matchPrivateProduct($catalogue)->match($private, ['28349'])->connections()[0];
+        $connection = self::matchPrivateProduct($catalogue, ['store' => ['28349']])->match($private)->connections()[0];
 
         self::assertEquals(new CandidateSource('same GTIN', 'same brand and title tokens'), $connection->source);
         self::assertSame('GOOGLE_EAN', $connection->evidence->get(GtinEvidence::class)->publicClaim?->provenance);
@@ -92,7 +93,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
 
-        $outcome = self::matchPrivateProduct($catalogue)->match($private, ['28349', '28843']);
+        $outcome = self::matchPrivateProduct($catalogue, ['store' => ['28349', '28843']])->match($private);
 
         self::assertEquals(new \DateTimeImmutable(self::NOW), $outcome->connections()[0]->matchedAt);
         self::assertEquals(new \DateTimeImmutable(self::NOW), $outcome->suggestions()[0]->matchedAt);
@@ -106,7 +107,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
 
-        $outcome = self::matchPrivateProduct($catalogue)->match($private, ['28349', '28843']);
+        $outcome = self::matchPrivateProduct($catalogue, ['store' => ['28349', '28843']])->match($private);
 
         self::assertEquals(new PolicyVersion('2026-12-08.1'), $outcome->connections()[0]->policyVersion);
         self::assertEquals(new PolicyVersion('2026-12-08.1'), $outcome->suggestions()[0]->policyVersion);
@@ -126,7 +127,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue = new PublicCatalogue();
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic(), $snapshot);
 
-        $connection = self::matchPrivateProduct($catalogue)->match($private, ['28349'])->connections()[0];
+        $connection = self::matchPrivateProduct($catalogue, ['store' => ['28349']])->match($private)->connections()[0];
 
         self::assertEquals($snapshot, $connection->reviewSnapshot);
     }
@@ -138,7 +139,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue = new PublicCatalogue();
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic());
 
-        $outcome = self::matchPrivateProduct($catalogue)->match($private, ['28349', '28843']);
+        $outcome = self::matchPrivateProduct($catalogue, ['store' => ['28349', '28843']])->match($private);
 
         self::assertSame(['28843'], $outcome->rivalStoresWithoutCandidates());
         self::assertSame(['28349'], $outcome->rivalStoresWithOnlyNonMatches());
@@ -154,7 +155,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue->add($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic());
         $catalogue->add($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic());
 
-        $outcome = self::matchPrivateProduct($catalogue)->match($private, ['28843']);
+        $outcome = self::matchPrivateProduct($catalogue, ['store' => ['28843']])->match($private);
 
         self::assertEquals(
             [
@@ -169,6 +170,23 @@ final class MatchPrivateProductTest extends TestCase
         self::assertSame([], $outcome->suggestions());
     }
 
+    public function testEachPrivateStoreIsMatchedOnlyAgainstItsOwnRivalStores(): void
+    {
+        // Two customers share the public catalogue: private store 77210 follows store 28349, and the made-up private
+        // store 90001 follows store 28843. Both sell Buff Polar (real EAN and titles in 28349, made up elsewhere).
+        $catalogue = new PublicCatalogue();
+        $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+        $catalogue->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff Polar Solid Black')->buildPublic());
+        $polar = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black');
+        $matchPrivateProduct = self::matchPrivateProduct($catalogue, ['77210' => ['28349'], '90001' => ['28843']]);
+
+        $first = $matchPrivateProduct->match($polar->withIdentity('77210', 'buff-polar')->buildPrivate());
+        $second = $matchPrivateProduct->match($polar->withIdentity('90001', 'buff-polar')->buildPrivate());
+
+        self::assertEquals([new ProductIdentity('28349', '100072', '')], array_map(static fn (ProductMatch $match): ProductIdentity => $match->identity->publicIdentity, $first->connections()));
+        self::assertEquals([new ProductIdentity('28843', 'buff-polar', '')], array_map(static fn (ProductMatch $match): ProductIdentity => $match->identity->publicIdentity, $second->connections()));
+    }
+
     public function testNoRivalStoresGivesAnEmptyOutcome(): void
     {
         // Buff Polar and its real EAN in store 28349 would connect, but the customer follows no rival store.
@@ -176,7 +194,7 @@ final class MatchPrivateProductTest extends TestCase
         $catalogue = new PublicCatalogue();
         $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
 
-        $outcome = self::matchPrivateProduct($catalogue)->match($private, []);
+        $outcome = self::matchPrivateProduct($catalogue, [])->match($private);
 
         self::assertSame([], $outcome->connections());
         self::assertSame([], $outcome->suggestions());
@@ -199,10 +217,14 @@ final class MatchPrivateProductTest extends TestCase
     }
 
     /**
+     * The rival stores each private store follows, e.g. ['store' => ['28349']]; the builder's private products are in "store".
      * Made-up configuration: K 10, frequent-token cutoff 1,000, equivalence threshold 0.8, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
      * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5, policy version 2026-12-08.1. The clock is frozen.
      */
-    private static function matchPrivateProduct(PublicCatalogue $catalogue): MatchPrivateProduct
+    /**
+     * @param array<string, list<string>> $rivalStores
+     */
+    private static function matchPrivateProduct(PublicCatalogue $catalogue, array $rivalStores): MatchPrivateProduct
     {
         $minimumScore = new Score(0.5);
 
@@ -229,6 +251,7 @@ final class MatchPrivateProductTest extends TestCase
             new FrozenClock(new \DateTimeImmutable(self::NOW)),
             new PolicyVersion('2026-12-08.1'),
             $catalogue->snapshots,
+            new InMemoryRivalStores($rivalStores),
         );
     }
 }
