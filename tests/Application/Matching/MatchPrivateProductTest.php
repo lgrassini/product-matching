@@ -222,7 +222,7 @@ final class MatchPrivateProductTest extends TestCase
      * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5, policy version 2026-12-08.1. The clock is frozen.
      */
     /**
-     * @param array<string, list<string>> $rivalStores
+     * @param array<int|string, list<string>> $rivalStores
      */
     private static function matchPrivateProduct(PublicCatalogue $catalogue, array $rivalStores): MatchPrivateProduct
     {

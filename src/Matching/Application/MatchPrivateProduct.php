@@ -6,6 +6,7 @@ namespace ProductMatching\Matching\Application;
 
 use ProductMatching\Matching\Domain\Candidate\CandidateGenerator;
 use ProductMatching\Matching\Domain\Candidate\Candidates;
+use ProductMatching\Matching\Domain\Candidate\RivalStores;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
 use ProductMatching\Matching\Domain\Decision\Clock;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
@@ -21,7 +22,7 @@ use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Product\PrivateProduct;
 
 /**
- * Use case: match one private product against the active public products of the rival stores.
+ * Use case: match one private product against the active public products of the rival stores its own store follows.
  * Candidates, then evidence and a score per pair, then the confidence policy, the ambiguity guard and the suggestion limit.
  * Every match of one run is stamped with the same time from the clock, and the policy version.
  */
@@ -41,14 +42,13 @@ final readonly class MatchPrivateProduct
         private Clock $clock,
         private PolicyVersion $policyVersion,
         private ReviewSnapshots $reviewSnapshots,
+        private RivalStores $rivalStores,
     ) {
     }
 
-    /**
-     * @param list<string> $rivalStoreIds
-     */
-    public function match(PrivateProduct $product, array $rivalStoreIds): MatchingOutcome
+    public function match(PrivateProduct $product): MatchingOutcome
     {
+        $rivalStoreIds = $this->rivalStores->of($product->identity->storeId);
         $found = [];
         foreach ($this->passes as $pass) {
             array_push($found, ...$pass->candidatesFor($product, $rivalStoreIds));
