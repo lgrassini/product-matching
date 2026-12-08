@@ -43,4 +43,9 @@ final class InMemoryProductIndex implements ProductIndex
     {
         return $this->byStoreBrandAndToken[$storeId][$brand->value][$token] ?? [];
     }
+
+    public function countWithBrandAndTitleToken(string $storeId, Brand $brand, string $token): int
+    {
+        return count($this->byStoreBrandAndToken[$storeId][$brand->value][$token] ?? []);
+    }
 }

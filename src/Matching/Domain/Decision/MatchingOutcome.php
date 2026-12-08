@@ -26,14 +26,19 @@ final readonly class MatchingOutcome
     /**
      * @param list<string> $rivalStoreIds
      */
-    public static function of(SuggestionLimit $suggestionLimit, array $rivalStoreIds, DecidedCandidate ...$decided): self
+    public static function of(
+        SuggestionLimit $suggestionLimit,
+        EquivalentOffers $equivalentOffers,
+        array $rivalStoreIds,
+        DecidedCandidate ...$decided,
+    ): self
     {
         $connections = [];
         $suggestions = [];
         $storesWithCandidates = [];
         $storesWithMatches = [];
         foreach ($decided as $candidate) {
-            $store = $candidate->publicProduct->storeId;
+            $store = $candidate->publicProduct->identity->storeId;
             $storesWithCandidates[$store] = true;
             if ($candidate->decision->isConnection()) {
                 $connections[] = $candidate;
@@ -55,7 +60,7 @@ final readonly class MatchingOutcome
         }
 
         return new self(
-            new Connections(...$connections),
+            new Connections($equivalentOffers, ...$connections),
             new Suggestions($suggestionLimit, ...$suggestions),
             $withoutCandidates,
             $withOnlyNonMatches,

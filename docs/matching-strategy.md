@@ -19,7 +19,7 @@ Each pass covers the other's blind spot. The sample data needs both: about 86% o
 
 Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded:
 
-- Very frequent title tokens (e.g. "noir", "homme") are skipped. Designed only: the prototype relies on the brand restriction and K ([D-004](decisions.md)).
+- Very frequent title tokens are skipped: a token found in more public products of the brand in the store than the frequent-token cutoff, such as the brand name in titles written "Merrell - …", or "moab" in 495 of the 2,392 Merrell titles of one store. The index keeps the count of each token, so checking it costs nothing. If every shared token is that frequent, the rarest ones are still used, so the cutoff never leaves a product without candidates from this pass ([D-004](decisions.md)).
 - Each pass returns at most K candidates per rival store, so one crowded store cannot push out the others. A product found through several GTINs takes one slot. A test proves the candidate set stays bounded when a whole store qualifies.
 
 Without them, a lookup could degenerate into comparing against a whole store.
@@ -66,8 +66,6 @@ Implemented:
 
 Designed only:
 
-- the equivalent offers specification: the prototype's ambiguity guard demotes every rival store where several public products qualify ([D-012](decisions.md))
-- the frequent-token cutoff: the prototype bounds each pass with the brand restriction and K ([D-004](decisions.md))
 - REF/MPN blocking scoped by brand (the sample's MPNs are often scraped junk)
 - weights learned from reviewer decisions (Fellegi–Sunter m/u probabilities [1] or a classifier), possibly bootstrapped with GTINs as weak labels [3]
 - embedding-based candidate generation (ANN search) for products with poor titles

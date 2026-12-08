@@ -5,11 +5,20 @@ declare(strict_types=1);
 namespace ProductMatching\Matching\Domain\Decision;
 
 /**
- * Policy over all the decided candidates of one private product: a connection must be the only one in its rival store.
- * Several connections in one store are all demoted to suggestions. Equivalent offers are designed only.
+ * Policy over all the decided candidates of one private product: several connections in one rival store stay
+ * connections only when they are all equivalent offers of each other (D-012). Otherwise they are all demoted to
+ * suggestions.
  */
 final readonly class AmbiguityGuard
 {
+    /**
+     * @param EquivalentOffers $equivalentOffers public, so the connections it keeps are checked with the same rule
+     */
+    public function __construct(
+        public EquivalentOffers $equivalentOffers,
+    ) {
+    }
+
     /**
      * @return list<DecidedCandidate>
      */
@@ -18,15 +27,21 @@ final readonly class AmbiguityGuard
         $connectionsPerStore = [];
         foreach ($candidates as $candidate) {
             if ($candidate->decision->isConnection()) {
-                $store = $candidate->publicProduct->storeId;
-                $connectionsPerStore[$store] = ($connectionsPerStore[$store] ?? 0) + 1;
+                $connectionsPerStore[$candidate->publicProduct->identity->storeId][] = $candidate->publicProduct;
+            }
+        }
+
+        $ambiguousStores = [];
+        foreach ($connectionsPerStore as $store => $connected) {
+            if (!$this->equivalentOffers->areAllEquivalent(...$connected)) {
+                $ambiguousStores[$store] = true;
             }
         }
 
         $decided = [];
         foreach ($candidates as $candidate) {
             $isAmbiguous = $candidate->decision->isConnection()
-                && $connectionsPerStore[$candidate->publicProduct->storeId] > 1;
+                && isset($ambiguousStores[$candidate->publicProduct->identity->storeId]);
             $decided[] = $isAmbiguous
                 ? new DecidedCandidate(
                     $candidate->publicProduct,

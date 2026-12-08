@@ -50,9 +50,14 @@ final readonly class MatchPrivateProduct
         foreach ((new Candidates(...$found))->toList() as $candidate) {
             $evidence = PairEvidence::collect($product, $candidate, ...$this->comparators);
             $score = $this->scorer->score($evidence);
-            $decided[] = new DecidedCandidate($candidate->identity, $this->policy->decide($evidence, $score), $score);
+            $decided[] = new DecidedCandidate($candidate, $this->policy->decide($evidence, $score), $score);
         }
 
-        return MatchingOutcome::of($this->suggestionLimit, $rivalStoreIds, ...$this->guard->apply(...$decided));
+        return MatchingOutcome::of(
+            $this->suggestionLimit,
+            $this->guard->equivalentOffers,
+            $rivalStoreIds,
+            ...$this->guard->apply(...$decided),
+        );
     }
 }

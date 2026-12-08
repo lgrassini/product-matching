@@ -18,7 +18,7 @@ use ProductMatching\Matching\Domain\Product\TrustLevel;
 final readonly class SupportedGtinRule implements ConfidenceRule
 {
     public function __construct(
-        private float $minimumTitleSimilarity,
+        private MinimumTitleSimilarity $minimumTitleSimilarity,
     ) {
     }
 
@@ -28,7 +28,7 @@ final readonly class SupportedGtinRule implements ConfidenceRule
         $supported = $gtin->agreement === Agreement::Agree
             && $gtin->trustLevel?->isAtLeast(TrustLevel::Inferred) === true
             && $pairEvidence->get(BrandEvidence::class)->agreement === Agreement::Agree
-            && $pairEvidence->get(TitleEvidence::class)->similarity >= $this->minimumTitleSimilarity;
+            && $pairEvidence->get(TitleEvidence::class)->similarity >= $this->minimumTitleSimilarity->value;
 
         return $supported ? PairDecision::connection('less trusted GTIN agrees, with the brand and a similar title') : null;
     }

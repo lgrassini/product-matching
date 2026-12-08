@@ -10,7 +10,7 @@ use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Decision\Suggestions;
-use ProductMatching\Matching\Domain\Product\ProductIdentity;
+use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class SuggestionsTest extends TestCase
 {
@@ -29,7 +29,7 @@ final class SuggestionsTest extends TestCase
     private static function suggestion(string $storeId, string $code, float $score): DecidedCandidate
     {
         return new DecidedCandidate(
-            new ProductIdentity($storeId, $code, ''),
+            ProductBuilder::aProduct()->withIdentity($storeId, $code)->buildPublic(),
             PairDecision::suggestion('score reaches the minimum'),
             new Score($score),
         );

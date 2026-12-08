@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Candidate;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\Candidates;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
@@ -28,7 +29,7 @@ final class CandidatesTest extends TestCase
         // Pass A finds Polar; pass B finds Polar, then DryFlx.
         $candidates = new Candidates(
             ...(new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']),
-            ...(new SameBrandAndTitleTokensPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']),
+            ...(new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(1000)))->candidatesFor($private, ['28349']),
         );
 
         self::assertEquals([$polar, $dryFlx], $candidates->toList());

@@ -72,6 +72,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
 - **Pass** *(ours)*: one candidate generator, a cheap lookup in the product index. Pass A finds public products with the same GTIN; pass B, the same brand and shared title tokens. Each pass returns at most K candidates per rival store.
 - **Candidate limit (K)** *(ours)*: the most candidates one pass keeps per rival store, at least 1. Injected configuration.
+- **Frequent-token cutoff** *(ours)*: the most public products of one brand in one store a title token may be found in before pass B skips it: a word that most products share, such as the brand name, no longer tells them apart. If every token a product shares is that frequent, the rarest ones are still used. At least 1. Injected configuration.
 - **Product index** *(ours)*: a lookup structure over standardised products, e.g. public products by GTIN, or by brand and title token, per store. It holds identities and features, never raw data, and can be rebuilt from the Catalogue.
 - **Indexing** *(ours)*: keeping the product indexes up to date as products are added, changed or become inactive. Indexing a product never starts a match.
 - **Matching method**: how a match was produced: manual, deterministic rule or automated decision.
@@ -85,6 +86,8 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Decided candidate** *(ours)*: a candidate with its pair decision and score. The ambiguity guard and the suggestion limit work on decided candidates.
 - **Non-match** *(ours)*: a pair decision meaning the two products are not the same. A valid result, not an error. Not to be confused with a reviewer's reject.
 - **Equivalent offer** *(ours)*: a public product that is the same product as another one in the same store, e.g. sold by another seller on a marketplace: same GTIN, same brand, no variant conflict and near-identical titles. Equivalent offers can all be connected to the same private product.
+- **Minimum title similarity** *(ours)*: the least title similarity a less trusted GTIN agreement (e.g. an inferred EAN) needs, with an agreeing brand, to become a connection, from 0 to 1. Injected configuration.
+- **Equivalence threshold** *(ours)*: the least title similarity two public products in one store need to count as equivalent offers, from 0 to 1. Injected configuration.
 - **Ambiguity guard** *(ours)*: if several public products in the same rival store qualify as a connection and they are not equivalent offers of each other, all of them are demoted to suggestions.
 
 ## Outcomes

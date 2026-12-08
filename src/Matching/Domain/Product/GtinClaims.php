@@ -39,6 +39,25 @@ final readonly class GtinClaims implements \IteratorAggregate
         )));
     }
 
+    /**
+     * True when the two products have a GTIN in common. Restricted circulation numbers are not globally unique,
+     * so sharing one does not count (D-014).
+     */
+    public function sharesAGtinWith(self $other): bool
+    {
+        $gtins = array_map(
+            static fn (GtinClaim $claim): string => $claim->gtin->value,
+            $this->withoutRestrictedCirculationNumbers()->claims,
+        );
+        foreach ($other->withoutRestrictedCirculationNumbers() as $claim) {
+            if (in_array($claim->gtin->value, $gtins, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function isEmpty(): bool
     {
         return $this->claims === [];

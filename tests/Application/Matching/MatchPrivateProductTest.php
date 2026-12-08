@@ -7,14 +7,18 @@ namespace ProductMatching\Tests\Application\Matching;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Application\MatchPrivateProduct;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
+use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
+use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\ContradictionRule;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
+use ProductMatching\Matching\Domain\Decision\MinimumTitleSimilarity;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -73,6 +77,31 @@ final class MatchPrivateProductTest extends TestCase
         self::assertSame(['28349'], $outcome->rivalStoresWithOnlyNonMatches());
     }
 
+    public function testEquivalentOffersInOneRivalStoreAllBecomeConnections(): void
+    {
+        // The two real TYR latex cap listings of store 28843 share their explicit EAN and brand, and their titles are
+        // near-identical, so the customer gets both prices. The private cap is made up: the private sample has no TYR.
+        $private = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('TYR')->withTitle('Bonnet de bain latex TYR blanc')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $cap = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('Tyr');
+        $index->add($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic());
+        $index->add($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, ['28843']);
+
+        self::assertEquals(
+            [
+                [new ProductIdentity('28843', '2895345', ''), PairDecision::connection('trusted GTIN agrees')],
+                [new ProductIdentity('28843', '2287988', ''), PairDecision::connection('trusted GTIN agrees')],
+            ],
+            array_map(
+                static fn (DecidedCandidate $connection): array => [$connection->publicProduct->identity, $connection->decision],
+                $outcome->connections(),
+            ),
+        );
+        self::assertSame([], $outcome->suggestions());
+    }
+
     public function testNoRivalStoresGivesAnEmptyOutcome(): void
     {
         // Buff Polar and its real EAN in store 28349 would connect, but the customer follows no rival store.
@@ -97,13 +126,13 @@ final class MatchPrivateProductTest extends TestCase
     private static function assertDecided(array $expected, array $actual): void
     {
         self::assertCount(1, $actual);
-        self::assertEquals($expected[0], $actual[0]->publicProduct);
+        self::assertEquals($expected[0], $actual[0]->publicProduct->identity);
         self::assertEquals($expected[1], $actual[0]->decision);
         self::assertEqualsWithDelta($expected[2], $actual[0]->score->value, 0.0001);
     }
 
     /**
-     * Made-up configuration: K 10, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
+     * Made-up configuration: K 10, frequent-token cutoff 1,000, equivalence threshold 0.8, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
      * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5.
      */
     private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
@@ -111,7 +140,7 @@ final class MatchPrivateProductTest extends TestCase
         $minimumScore = new Score(0.5);
 
         return new MatchPrivateProduct(
-            [new SameGtinPass($index, new CandidateLimit(10)), new SameBrandAndTitleTokensPass($index, new CandidateLimit(10))],
+            [new SameGtinPass($index, new CandidateLimit(10)), new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(1000))],
             [new GtinComparator(), new BrandComparator(), new VariantComparator(), new TitleComparator(), new CategoryComparator()],
             new WeightedScorer([
                 GtinEvidence::class => 4.0,
@@ -124,11 +153,11 @@ final class MatchPrivateProductTest extends TestCase
                     new ContradictionRule(),
                     new GtinConflictRule($minimumScore),
                     new TrustedGtinRule(TrustLevel::SourceDerived),
-                    new SupportedGtinRule(0.5),
+                    new SupportedGtinRule(new MinimumTitleSimilarity(0.5)),
                 ],
                 new MinimumScoreRule($minimumScore),
             ),
-            new AmbiguityGuard(),
+            new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8))),
             new SuggestionLimit(5),
         );
     }

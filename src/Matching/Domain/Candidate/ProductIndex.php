@@ -24,4 +24,10 @@ interface ProductIndex
      * @return list<PublicProduct>
      */
     public function withBrandAndTitleToken(string $storeId, Brand $brand, string $token): array;
+
+    /**
+     * How many public products of the brand in the store have the title token: the token count pass B compares with
+     * the frequent-token cutoff.
+     */
+    public function countWithBrandAndTitleToken(string $storeId, Brand $brand, string $token): int;
 }
