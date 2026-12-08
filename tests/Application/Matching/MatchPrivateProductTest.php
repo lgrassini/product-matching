@@ -73,6 +73,21 @@ final class MatchPrivateProductTest extends TestCase
         self::assertSame(['28349'], $outcome->rivalStoresWithOnlyNonMatches());
     }
 
+    public function testNoRivalStoresGivesAnEmptyOutcome(): void
+    {
+        // Buff Polar and its real EAN in store 28349 would connect, but the customer follows no rival store.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($index)->match($private, []);
+
+        self::assertSame([], $outcome->connections());
+        self::assertSame([], $outcome->suggestions());
+        self::assertSame([], $outcome->rivalStoresWithoutCandidates());
+        self::assertSame([], $outcome->rivalStoresWithOnlyNonMatches());
+    }
+
     /**
      * Scores are floats, so they are compared with a small delta.
      *
