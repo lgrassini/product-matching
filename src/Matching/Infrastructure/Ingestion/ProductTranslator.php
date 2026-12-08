@@ -9,6 +9,9 @@ use ProductMatching\Matching\Domain\Product\CategoryTags;
 use ProductMatching\Matching\Domain\Product\Gtin;
 use ProductMatching\Matching\Domain\Product\GtinClaim;
 use ProductMatching\Matching\Domain\Product\GtinClaims;
+use ProductMatching\Matching\Domain\Product\InvalidBrand;
+use ProductMatching\Matching\Domain\Product\InvalidGtin;
+use ProductMatching\Matching\Domain\Product\InvalidVariant;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TitleTokens;
@@ -16,6 +19,7 @@ use ProductMatching\Matching\Domain\Product\Variant;
 
 /**
  * Anti-Corruption Layer: turns a raw row into a product of the Matching model, using the key mapping.
+ * Bad content (an invalid GTIN, brand or variant) is dropped, and the product continues without it.
  */
 final readonly class ProductTranslator
 {
@@ -33,11 +37,21 @@ final readonly class ProductTranslator
         $brand = null;
         $claims = [];
         foreach ($this->attributesParser->parse($row['Attributes']) as [$key, $value]) {
-            if ($key === $this->keyMapping->brandKey) {
-                $brand = new Brand($value);
-            } elseif (isset($this->keyMapping->gtinTrustByKey[$key])) {
-                $claims[] = new GtinClaim(new Gtin($value), $this->keyMapping->gtinTrustByKey[$key], $key);
+            try {
+                if ($key === $this->keyMapping->brandKey) {
+                    $brand = new Brand($value);
+                } elseif (isset($this->keyMapping->gtinTrustByKey[$key])) {
+                    $claims[] = new GtinClaim(new Gtin($value), $this->keyMapping->gtinTrustByKey[$key], $key);
+                }
+            } catch (InvalidBrand | InvalidGtin) {
+                // Bad content: the value is dropped and the product continues without it.
             }
+        }
+
+        try {
+            $variant = new Variant($row['SubTitle']);
+        } catch (InvalidVariant) {
+            $variant = null;
         }
 
         return new PublicProduct(
@@ -45,7 +59,7 @@ final readonly class ProductTranslator
             new GtinClaims(...$claims),
             $brand,
             new TitleTokens($row['Title']),
-            new Variant($row['SubTitle']),
+            $variant,
             new CategoryTags($row['CategoryTags']),
         );
     }
