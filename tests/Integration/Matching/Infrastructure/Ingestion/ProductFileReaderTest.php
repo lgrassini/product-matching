@@ -6,6 +6,8 @@ namespace ProductMatching\Tests\Integration\Matching\Infrastructure\Ingestion;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Candidate\CandidateEligibility;
+use ProductMatching\Matching\Domain\Product\MatchingEligibility;
+use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 use ProductMatching\Matching\Domain\Product\TrustLevel;
@@ -23,6 +25,8 @@ use ProductMatching\Matching\Infrastructure\Ingestion\VocabularyFile;
 final class ProductFileReaderTest extends TestCase
 {
     private const string PUBLIC_FIXTURE = __DIR__ . '/../../../../Fixtures/public_products.csv';
+
+    private const string PRIVATE_FIXTURE = __DIR__ . '/../../../../Fixtures/private_products.csv';
 
     private const string CONFIGURATION = __DIR__ . '/../../../../../config/ingestion.php';
 
@@ -105,6 +109,26 @@ final class ProductFileReaderTest extends TestCase
             ],
             $identities,
         );
+    }
+
+    public function testInactivePrivateProductsAreNeverMatched(): void
+    {
+        // The real private fixture: On CloudRunner 3, size 40 (code 7adcc285), has Active 0, so it is left out.
+        $setAsideRows = new SetAsideRows();
+        $reader = new ProductFileReader(
+            new CsvFileReader(self::PRIVATE_FIXTURE, $setAsideRows),
+            new ProductTranslator(new AttributesParser(), KeyMappingFile::load(self::CONFIGURATION), VocabularyFile::load(self::CONFIGURATION)),
+            $setAsideRows,
+            new CandidateEligibility(),
+            new MatchingEligibility(),
+        );
+
+        $codes = array_map(
+            static fn (PrivateProduct $product): string => $product->identity->code,
+            iterator_to_array($reader->eligiblePrivateProducts(), false),
+        );
+
+        self::assertSame(['5527b8b0', '9fef62f5', 'ab21ef04', 'fc4b7cd6', '7142efc7', '8649060b', 'ec7cacf7'], $codes);
     }
 
     /**

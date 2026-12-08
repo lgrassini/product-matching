@@ -9,6 +9,7 @@ Private products (`private_products.csv`, store 77210):
 - Three Michelin Protek Max tyres: their public products are all inactive.
 - Harbinger gloves, size XL: the same brand in store 28843, with other EANs.
 - SELECT football shorts: an EAN padded from the product reference (`EAN_FROM_REF`).
+- On CloudRunner 3, size 40: `Active` is 0, so it is never matched.
 
 Public products (`public_products.csv`):
 
