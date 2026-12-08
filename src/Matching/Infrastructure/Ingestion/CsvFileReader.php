@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ProductMatching\Matching\Infrastructure\Ingestion;
+
+/**
+ * Reads a CSV file with a header line, one row at a time, so memory never grows with the file.
+ * Quoted fields may hold commas and line breaks. Backslashes are plain characters, not escapes.
+ */
+final readonly class CsvFileReader
+{
+    public function __construct(private string $path)
+    {
+    }
+
+    /**
+     * @return \Generator<int, array<string, string>>
+     */
+    public function rows(): \Generator
+    {
+        $file = fopen($this->path, 'r');
+        if ($file === false) {
+            throw new \RuntimeException(sprintf('Cannot open %s.', $this->path));
+        }
+
+        try {
+            $header = $this->fields($file);
+            while ($header !== null && ($fields = $this->fields($file)) !== null) {
+                yield array_combine($header, $fields);
+            }
+        } finally {
+            fclose($file);
+        }
+    }
+
+    /**
+     * @param resource $file
+     *
+     * @return list<string>|null
+     */
+    private function fields($file): ?array
+    {
+        $fields = fgetcsv($file, escape: '');
+        if ($fields === false) {
+            return null;
+        }
+
+        return array_map(static fn (?string $field): string => (string) $field, $fields);
+    }
+}
