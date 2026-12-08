@@ -54,6 +54,7 @@ final readonly class MatchPrivateProduct
         }
 
         return MatchingOutcome::of(
+            $product->identity,
             $this->suggestionLimit,
             $this->guard->equivalentOffers,
             $rivalStoreIds,
