@@ -198,6 +198,20 @@ final class ProductTranslatorTest extends TestCase
         self::translator()->toPublicProduct($row);
     }
 
+    public function testAReviewSnapshotWithoutAPhotoHasAnEmptyPhotoUrl(): void
+    {
+        // The Buff Polar row with its photo removed (made up): the reviewer gets no photo, not a broken one.
+        $row = [
+            'Title' => 'Buff - Polar Solid Black',
+            'URL' => 'https://www.i-run.fr/accessoires/Bonnets-Gants_c1072/Buff_m180/Buff-Polar-Solid-Black_Buff_fiche_100100.html',
+            'PhotoURL' => '',
+            'Price' => '10.0',
+            'Currency' => 'eur',
+        ];
+
+        self::assertSame('', self::translator()->toReviewSnapshot($row)->photoUrl);
+    }
+
     public function testARowWithoutAColumnTheReviewSnapshotReadsIsRefused(): void
     {
         // A file whose header lacks URL would otherwise give every reviewer a match they cannot open.
