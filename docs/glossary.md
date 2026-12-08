@@ -99,7 +99,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Match identity**: `(PrivateStoreID, PrivateCode, PrivateSubCode, PublicStoreID, PublicCode, PublicSubCode)`.
 - **Connection**: a confirmed match. High precision, very few false positives. Created manually, by a deterministic rule, or by an automated decision that meets the confidence policy.
 - **Suggestion**: a plausible, unconfirmed match for review. It carries both identities, method, reason, source, timestamps and enough public data to review it.
-- **Matched at** *(ours)*: when the matching service proposed a match, read from a clock.
+- **Matched at** *(ours)*: when the matching service proposed a match, read from a clock, in UTC.
 - **Review snapshot** *(ours)*: the public data a reviewer needs to judge a match, as the public store wrote it: title, URL, photo URL, price and currency. Read only for the public products that become matches, never kept in the product index.
 - **Suggestion limit**: the maximum number of suggestions per private product across the selected rival stores (normally 5–10).
 - **Matching run** *(ours)*: matching one private product once. Every match it proposes carries the private product's identity, the time of the run and the policy version.
