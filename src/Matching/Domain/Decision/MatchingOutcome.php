@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Domain\Decision;
 
+use ProductMatching\Matching\Domain\Product\ProductIdentity;
+
 /**
  * The result of one matching run for one private product: its new connections and its ranked suggestions,
  * each linking the private product to a public product, with a reason. Non-matches are dropped. For a rival store
@@ -19,6 +21,7 @@ final readonly class MatchingOutcome
      * @param list<string> $rivalStoresWithOnlyNonMatches
      */
     private function __construct(
+        public ProductIdentity $privateIdentity,
         private array $connections,
         private array $suggestions,
         private array $rivalStoresWithoutCandidates,
@@ -65,6 +68,7 @@ final readonly class MatchingOutcome
         }
 
         return new self(
+            $run->privateIdentity,
             array_map($run->match(...), (new Connections($equivalentOffers, ...$connections))->toList()),
             array_map($run->match(...), (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
             $withoutCandidates,

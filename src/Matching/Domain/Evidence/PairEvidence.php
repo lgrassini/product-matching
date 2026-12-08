@@ -53,4 +53,12 @@ final readonly class PairEvidence
 
         return $evidence;
     }
+
+    /**
+     * @return list<Evidence>
+     */
+    public function all(): array
+    {
+        return array_values($this->evidenceByKind);
+    }
 }
