@@ -23,10 +23,10 @@ Key design decisions, with the alternatives we discarded. New decisions are adde
 
 ## D-004 Multi-pass blocking: GTIN plus brand and title tokens
 
-- **Decision**: the union of a same-GTIN lookup and a same-brand, shared-title-token lookup, with a frequent-token cutoff and a top-K limit.
-- **Discarded**: GTIN only (misses about 86% of the sample); comparing every pair (does not scale); embedding search (needs extra infrastructure and is harder to explain).
+- **Decision**: the union of a same-GTIN lookup and a same-brand, shared-title-token lookup, with a frequent-token cutoff and a top-K limit. The cutoff counts the products of the brand in the rival store that have the token, the list the lookup would read, and skips tokens above it. If every shared token is above it, the rarest ones are still used.
+- **Discarded**: GTIN only (misses about 86% of the sample); comparing every pair (does not scale); embedding search (needs extra infrastructure and is harder to explain). For the cutoff: a share of the brand's products instead of a count (in a small brand every word is in most products, so every token would be skipped); one count across all stores and brands (a word common in one brand can tell products apart in another); skipping every frequent token with no fallback (a product whose words are all common would get no candidates from this pass).
 - **Why**: cheap, explainable, and each pass covers the other's blind spot.
-- **Prototype**: both passes and both limits are built. The frequent-token cutoff counts products per store, brand and token, from the counts the index keeps, and is injected configuration.
+- **Prototype**: both passes and both limits are built. The frequent-token cutoff counts products per store, brand and token, from the counts the index keeps, and is injected configuration. The fallback still reads the rarest list, however long; K bounds what it returns.
 
 ## D-005 Private and public products are separate types
 
