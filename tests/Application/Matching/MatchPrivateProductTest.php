@@ -132,6 +132,27 @@ final class MatchPrivateProductTest extends TestCase
         self::assertEquals($snapshot, $connection->reviewSnapshot);
     }
 
+    public function testOnlyTheMatchesKeptAreReadFromTheReviewSnapshots(): void
+    {
+        // Polar connects in store 28349 and DryFlx is a non-match there (real titles and EAN). Store 28843 has six
+        // made-up neck warmers: five tie at (2 + 3 × 4/7) / 6 = 13/21, and the sixth, with two more words, scores
+        // (2 + 3 × 4/9) / 6 ≈ 0.56, so the suggestion limit of 5 drops it. Neither DryFlx nor the sixth has a review
+        // snapshot: reading one would fail the run.
+        $private = ProductBuilder::aProduct()->withGtin('08428927369161')->withBrand('BUFF')->withTitle('Bonnet Buff Polar Solid Black')->buildPrivate();
+        $catalogue = new PublicCatalogue();
+        $catalogue->add(ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->withBrand('Buff')->withTitle('Buff - Polar Solid Black')->buildPublic());
+        $catalogue->index->add(ProductBuilder::aProduct()->withIdentity('28349', '100044')->withBrand('Buff')->withTitle('Buff - DryFlx R-Light Grey')->buildPublic());
+        foreach (['1', '2', '3', '4', '5'] as $number) {
+            $catalogue->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar-' . $number)->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer')->buildPublic());
+        }
+        $catalogue->index->add(ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar-6')->withBrand('Buff')->withTitle('Buff Polar Solid Black neck warmer kids edition')->buildPublic());
+
+        $outcome = self::matchPrivateProduct($catalogue, ['store' => ['28349', '28843']])->match($private);
+
+        self::assertCount(1, $outcome->connections());
+        self::assertCount(5, $outcome->suggestions());
+    }
+
     public function testARivalStoreWithNoCandidatesIsReportedApartFromOneWithOnlyNonMatches(): void
     {
         // Buff DryFlx in store 28349 shares only "buff" with the made-up private title, so it is a non-match. Store 28843 has nothing.
