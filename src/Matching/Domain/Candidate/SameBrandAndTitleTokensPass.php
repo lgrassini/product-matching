@@ -10,12 +10,15 @@ use ProductMatching\Matching\Domain\Product\PublicProduct;
 /**
  * Pass B: the public products of the same brand that share title tokens with the private product, ranked by how many
  * tokens they share, at most K per rival store. A private product without a brand has no candidates from this pass.
+ * A token found in more products of the brand in the store than the frequent-token cutoff is skipped: it no longer
+ * tells products apart, and its list is the longest to read.
  */
 final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
 {
     public function __construct(
         private ProductIndex $index,
         private CandidateLimit $limit,
+        private FrequentTokenCutoff $frequentTokenCutoff,
     ) {
     }
 
@@ -41,6 +44,10 @@ final readonly class SameBrandAndTitleTokensPass implements CandidateGenerator
         $products = [];
         $sharedTokens = [];
         foreach ($product->titleTokens->tokens as $token) {
+            if ($this->index->countWithBrandAndTitleToken($storeId, $product->brand, $token) > $this->frequentTokenCutoff->value) {
+                continue;
+            }
+
             foreach ($this->index->withBrandAndTitleToken($storeId, $product->brand, $token) as $candidate) {
                 $key = $candidate->identity->key();
                 $products[$key] = $candidate;

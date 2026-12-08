@@ -7,6 +7,7 @@ namespace ProductMatching\Tests\Application\Matching;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Application\MatchPrivateProduct;
 use ProductMatching\Matching\Domain\Candidate\CandidateLimit;
+use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
@@ -103,7 +104,7 @@ final class MatchPrivateProductTest extends TestCase
     }
 
     /**
-     * Made-up configuration: K 10, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
+     * Made-up configuration: K 10, frequent-token cutoff 1,000, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
      * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5.
      */
     private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
@@ -111,7 +112,7 @@ final class MatchPrivateProductTest extends TestCase
         $minimumScore = new Score(0.5);
 
         return new MatchPrivateProduct(
-            [new SameGtinPass($index, new CandidateLimit(10)), new SameBrandAndTitleTokensPass($index, new CandidateLimit(10))],
+            [new SameGtinPass($index, new CandidateLimit(10)), new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(1000))],
             [new GtinComparator(), new BrandComparator(), new VariantComparator(), new TitleComparator(), new CategoryComparator()],
             new WeightedScorer([
                 GtinEvidence::class => 4.0,

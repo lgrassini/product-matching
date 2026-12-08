@@ -26,7 +26,7 @@ Key design decisions, with the alternatives we discarded. New decisions are adde
 - **Decision**: the union of a same-GTIN lookup and a same-brand, shared-title-token lookup, with a frequent-token cutoff and a top-K limit.
 - **Discarded**: GTIN only (misses about 86% of the sample); comparing every pair (does not scale); embedding search (needs extra infrastructure and is harder to explain).
 - **Why**: cheap, explainable, and each pass covers the other's blind spot.
-- **Prototype**: the frequent-token cutoff is designed only, because of the time budget. The brand restriction and the top-K limit keep every candidate set bounded; a lookup inside a very large brand still reads long token lists.
+- **Prototype**: both passes and both limits are built. The frequent-token cutoff counts products per store, brand and token, from the counts the index keeps, and is injected configuration.
 
 ## D-005 Private and public products are separate types
 
@@ -100,7 +100,7 @@ Key design decisions, with the alternatives we discarded. New decisions are adde
 
 ## D-016 Title and category similarity use plain token Jaccard, not a weighted measure
 
-- **Decision**: title similarity and category overlap are token Jaccard: shared words divided by all distinct words on both sides. Every word weighs the same. Very common title words are meant to be skipped by the frequent-token cutoff (designed only in the prototype, see D-004).
+- **Decision**: title similarity and category overlap are token Jaccard: shared words divided by all distinct words on both sides. Every word weighs the same. The frequent-token cutoff skips very common words when looking for candidates (D-004); the similarity itself counts every word.
 - **Discarded**: TF-IDF weighted Jaccard, where rare words weigh more (cheap to code from the word counts the candidate index already keeps, but its weights depend on the whole public snapshot, so the same pair scores differently after each crawl, and every decision would need the version of the weight table to stay explainable and reproducible; it also needs a choice of scope, global, per rival store or per tenant); embeddings (not explainable, and need a model to host and version).
 - **Why**: a decision must be explainable and reproducible from the two products alone. Title similarity is never the only evidence for a connection, and category overlap only adjusts the score, so a common word cannot create a connection on its own. A weighted measure is one more comparator, with no change to existing code, worth adding when quality monitoring shows false connections caused by common words.
 - **Time budget**: plain Jaccard is chosen because of the time budget. Ideally, candidates are ranked by the search engine with BM25 (a refined TF-IDF that OpenSearch gives out of the box), and a TF-IDF cosine comparator scores each pair. Its word weights come from the token counts the index already keeps, versioned with the policy version so decisions stay reproducible. In PHP it can use Rubix ML behind a port, as an adapter, so the domain stays pure.

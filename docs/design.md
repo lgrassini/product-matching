@@ -179,7 +179,7 @@ The most important matching cases, each covered by a test:
 - More suggestions than the limit across rival stores → only the top N kept.
 - Inactive public products → never candidates.
 - Rival store with a manual connection → connection untouched; only an equivalent offer of it can be added (designed only: the prototype starts with no existing connections).
-- Very frequent title token → does not blow up the candidate set (in the prototype, K bounds it; the frequent-token cutoff is designed only).
+- Very frequent title token → skipped by pass B, so it does not blow up the candidate set; K bounds what is left.
 - Adding an automatic connection that is not an equivalent offer to a rival store that already has one → throws (the safety net).
 - Suggestion transitions: a pending suggestion can be accepted, rejected or expired; any other transition throws.
 - A suggestion for a rejected pair → dropped before the suggestion limit, so a lower-ranked suggestion takes its slot (designed only: it needs the match registry).
