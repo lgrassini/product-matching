@@ -48,4 +48,23 @@ final class SameBrandAndTitleTokensPassTest extends TestCase
         // "moab", in four products, is skipped; the MOAB 3 shares nothing else, the MOAB Speed 2 still shares "speed" and "2".
         self::assertEquals([$moabSpeed2], $pass->candidatesFor($private, ['28349']));
     }
+
+    public function testWhenEverySharedTokenIsFrequentTheRarestOneIsStillUsed(): void
+    {
+        // Real titles: the private women's MOAB 3 GTX in store 77210, and Merrell products of store 28349. With the
+        // made-up cutoff of 2, both shared tokens are frequent: "moab" is in four products, "3" in three. Skipping both
+        // would leave the product without candidates from this pass, so the rarer one, "3", is still used.
+        $private = ProductBuilder::aProduct()->withBrand('MERRELL')->withTitle('Chaussures de randonnée femme MOAB 3 GTX beige')->buildPrivate();
+        $index = new InMemoryProductIndex();
+        $index->add(ProductBuilder::aProduct()->withIdentity('28349', '159222-10')->withBrand('Merrell')->withTitle('Merrell - MOAB Speed 2 Gore-Tex')->buildPublic());
+        $moab3 = [];
+        foreach (['165705-18', '165705-43', '165705-45'] as $code) {
+            $moab3[] = $product = ProductBuilder::aProduct()->withIdentity('28349', $code)->withBrand('Merrell')->withTitle('Merrell - MOAB 3 Gore-Tex')->buildPublic();
+            $index->add($product);
+        }
+
+        $pass = new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(2));
+
+        self::assertEquals($moab3, $pass->candidatesFor($private, ['28349']));
+    }
 }
