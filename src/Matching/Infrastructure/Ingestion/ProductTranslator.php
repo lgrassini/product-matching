@@ -29,6 +29,7 @@ final readonly class ProductTranslator
 {
     private const array PRODUCT_COLUMNS = ['StoreID', 'Code', 'SubCode', 'Title', 'SubTitle', 'Attributes', 'CategoryTags'];
     private const array PUBLIC_PRODUCT_COLUMNS = [...self::PRODUCT_COLUMNS, 'Active'];
+    private const array REVIEW_SNAPSHOT_COLUMNS = ['Title', 'URL', 'PhotoURL', 'Price', 'Currency'];
 
     public function __construct(
         private AttributesParser $attributesParser,
@@ -64,6 +65,8 @@ final readonly class ProductTranslator
      */
     public function toReviewSnapshot(array $row): ReviewSnapshot
     {
+        self::requireColumns($row, self::REVIEW_SNAPSHOT_COLUMNS);
+
         return new ReviewSnapshot(
             $row['Title'],
             $row['URL'],

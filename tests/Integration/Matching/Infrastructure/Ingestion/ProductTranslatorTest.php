@@ -198,6 +198,17 @@ final class ProductTranslatorTest extends TestCase
         self::translator()->toPublicProduct($row);
     }
 
+    public function testARowWithoutAColumnTheReviewSnapshotReadsIsRefused(): void
+    {
+        // A file whose header lacks URL would otherwise give every reviewer a match they cannot open.
+        $row = ['Title' => 'Buff - Polar Solid Black', 'PhotoURL' => '', 'Price' => '10.0', 'Currency' => 'eur'];
+
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('A row has no URL column.');
+
+        self::translator()->toReviewSnapshot($row);
+    }
+
     /**
      * @return array<string, string>
      */
