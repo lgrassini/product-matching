@@ -32,7 +32,7 @@ final readonly class CsvFileReader
             while ($header !== null && ($fields = $this->fields($file)) !== null) {
                 if (count($fields) !== count($header)) {
                     $this->setAsideRows->add(SetAsideReason::WrongNumberOfFields);
-                } elseif (!mb_check_encoding(implode('', $fields), 'UTF-8')) {
+                } elseif (!mb_check_encoding($fields, 'UTF-8')) {
                     $this->setAsideRows->add(SetAsideReason::UnreadableEncoding);
                 } else {
                     yield array_combine($header, $fields);
