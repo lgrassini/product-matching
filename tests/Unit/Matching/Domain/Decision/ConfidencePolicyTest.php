@@ -8,6 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\ContradictionRule;
+use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
@@ -31,6 +32,7 @@ final class ConfidencePolicyTest extends TestCase
         $policy = new ConfidencePolicy(
             [
                 new ContradictionRule(),
+                new GtinConflictRule($minimumScore),
             ],
             new MinimumScoreRule($minimumScore),
         );
@@ -56,6 +58,18 @@ final class ConfidencePolicyTest extends TestCase
             self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::conflict(), 0.9),
             0.9,
             PairDecision::nonMatch('variant conflict'),
+        ];
+
+        // 2. A GTIN conflict is a doubt, never a connection.
+        yield 'GTIN conflict, score above the minimum' => [
+            self::evidence(GtinEvidence::conflict(), BrandEvidence::agree(), VariantEvidence::agree(), 0.9),
+            0.6,
+            PairDecision::suggestion('GTIN conflict, score above the minimum'),
+        ];
+        yield 'GTIN conflict, score below the minimum' => [
+            self::evidence(GtinEvidence::conflict(), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.1),
+            0.4,
+            PairDecision::nonMatch('GTIN conflict, score below the minimum'),
         ];
 
         // 5. Otherwise the score decides.
