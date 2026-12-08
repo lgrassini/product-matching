@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ProductMatching\Matching\Infrastructure\Review;
 
+use ProductMatching\Matching\Domain\Decision\MissingReviewSnapshot;
 use ProductMatching\Matching\Domain\Decision\ReviewSnapshot;
 use ProductMatching\Matching\Domain\Decision\ReviewSnapshots;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
@@ -23,6 +24,6 @@ final class InMemoryReviewSnapshots implements ReviewSnapshots
 
     public function of(ProductIdentity $publicIdentity): ReviewSnapshot
     {
-        return $this->snapshots[$publicIdentity->key()];
+        return $this->snapshots[$publicIdentity->key()] ?? throw MissingReviewSnapshot::for($publicIdentity);
     }
 }

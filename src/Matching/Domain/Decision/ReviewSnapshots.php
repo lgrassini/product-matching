@@ -11,5 +11,8 @@ use ProductMatching\Matching\Domain\Product\ProductIdentity;
  */
 interface ReviewSnapshots
 {
+    /**
+     * @throws MissingReviewSnapshot
+     */
     public function of(ProductIdentity $publicIdentity): ReviewSnapshot;
 }
