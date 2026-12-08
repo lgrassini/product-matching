@@ -59,4 +59,27 @@ final class AmbiguityGuardTest extends TestCase
 
         self::assertEquals($candidates, new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(...$candidates));
     }
+
+    public function testConnectionsThatAreNotAllEquivalentOffersOfEachOtherAreAllDemoted(): void
+    {
+        // The two real TYR cap listings of store 28843, and a made-up junior cap sharing their EAN. The junior cap is
+        // close enough to the first listing (6 of 7 words, 0.86) but not to the second (6 of 8, 0.75), so the three
+        // are not equivalent offers of each other: every pair counts, not only pairs with the first.
+        $cap = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('Tyr');
+        $latexCap = $cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic();
+        $solidCap = $cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic();
+        $juniorCap = $cap->withIdentity('28843', 'junior-cap')->withTitle('Bonnet de bain latex Tyr Blanc Junior Tyr')->buildPublic();
+
+        $decided = new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(
+            new DecidedCandidate($latexCap, PairDecision::connection('trusted GTIN agrees'), new Score(0.9)),
+            new DecidedCandidate($solidCap, PairDecision::connection('trusted GTIN agrees'), new Score(0.85)),
+            new DecidedCandidate($juniorCap, PairDecision::connection('trusted GTIN agrees'), new Score(0.8)),
+        );
+
+        self::assertEquals([
+            new DecidedCandidate($latexCap, PairDecision::suggestion('several connections in one rival store'), new Score(0.9)),
+            new DecidedCandidate($solidCap, PairDecision::suggestion('several connections in one rival store'), new Score(0.85)),
+            new DecidedCandidate($juniorCap, PairDecision::suggestion('several connections in one rival store'), new Score(0.8)),
+        ], $decided);
+    }
 }
