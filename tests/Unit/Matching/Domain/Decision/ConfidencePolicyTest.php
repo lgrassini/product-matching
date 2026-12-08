@@ -12,6 +12,7 @@ use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Matching\Domain\Decision\TrustedGtinRule;
 use ProductMatching\Matching\Domain\Evidence\BrandEvidence;
 use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
 use ProductMatching\Matching\Domain\Evidence\PairEvidence;
@@ -27,12 +28,13 @@ final class ConfidencePolicyTest extends TestCase
         float $score,
         PairDecision $decision,
     ): void {
-        // Made-up configuration: minimum score 0.5.
+        // Made-up configuration: minimum score 0.5, minimum trust source-derived.
         $minimumScore = new Score(0.5);
         $policy = new ConfidencePolicy(
             [
                 new ContradictionRule(),
                 new GtinConflictRule($minimumScore),
+                new TrustedGtinRule(TrustLevel::SourceDerived),
             ],
             new MinimumScoreRule($minimumScore),
         );
@@ -70,6 +72,18 @@ final class ConfidencePolicyTest extends TestCase
             self::evidence(GtinEvidence::conflict(), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.1),
             0.4,
             PairDecision::nonMatch('GTIN conflict, score below the minimum'),
+        ];
+
+        // 3. A trusted GTIN connects.
+        yield 'explicit GTIN' => [
+            self::evidence(GtinEvidence::agree(TrustLevel::Explicit), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),
+            0.7,
+            PairDecision::connection('trusted GTIN agrees'),
+        ];
+        yield 'source-derived GTIN, the minimum trust' => [
+            self::evidence(GtinEvidence::agree(TrustLevel::SourceDerived), BrandEvidence::unknown(), VariantEvidence::unknown(), 0.2),
+            0.7,
+            PairDecision::connection('trusted GTIN agrees'),
         ];
 
         // 5. Otherwise the score decides.
