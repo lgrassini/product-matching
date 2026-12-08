@@ -113,6 +113,7 @@ final readonly class ProductBuilder
             $this->titleTokens,
             $this->variant,
             $this->categoryTags,
+            $this->active,
         );
     }
 

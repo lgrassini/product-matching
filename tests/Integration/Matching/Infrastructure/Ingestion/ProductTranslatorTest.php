@@ -101,6 +101,7 @@ final class ProductTranslatorTest extends TestCase
                 new TitleTokens('Short de football homme Island Bleu'),
                 null,
                 new CategoryTags("football|tenues d'entraînement|shorts|"),
+                true,
             ),
             self::translator()->toPrivateProduct($row),
         );
