@@ -40,10 +40,10 @@ final readonly class ProductBuilder
         return new self(new ProductIdentity('store', 'code', ''), [], new Brand('brand'), new TitleTokens(''), null, new CategoryTags(''), true);
     }
 
-    public function withIdentity(string $storeId, string $code): self
+    public function withIdentity(string $storeId, string $code, string $subCode = ''): self
     {
         return new self(
-            new ProductIdentity($storeId, $code, ''),
+            new ProductIdentity($storeId, $code, $subCode),
             $this->gtinClaims,
             $this->brand,
             $this->titleTokens,
