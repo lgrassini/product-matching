@@ -72,7 +72,7 @@ Terms come from the requirements unless marked *(ours)*. Code uses these names.
 - **Candidate generation / blocking** *(ours)*: selecting candidates cheaply instead of comparing every pair.
 - **Pass** *(ours)*: one candidate generator, a cheap lookup in the product index. Pass A finds public products with the same GTIN; pass B, the same brand and shared title tokens. Each pass returns at most K candidates per rival store.
 - **Candidate limit (K)** *(ours)*: the most candidates one pass keeps per rival store, at least 1. Injected configuration.
-- **Frequent-token cutoff** *(ours)*: the most public products of one brand in one store a title token may be found in before pass B skips it: a word that most products share, such as the brand name, no longer tells them apart. At least 1. Injected configuration.
+- **Frequent-token cutoff** *(ours)*: the most public products of one brand in one store a title token may be found in before pass B skips it: a word that most products share, such as the brand name, no longer tells them apart. If every token a product shares is that frequent, the rarest ones are still used. At least 1. Injected configuration.
 - **Product index** *(ours)*: a lookup structure over standardised products, e.g. public products by GTIN, or by brand and title token, per store. It holds identities and features, never raw data, and can be rebuilt from the Catalogue.
 - **Indexing** *(ours)*: keeping the product indexes up to date as products are added, changed or become inactive. Indexing a product never starts a match.
 - **Matching method**: how a match was produced: manual, deterministic rule or automated decision.

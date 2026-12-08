@@ -19,7 +19,7 @@ Each pass covers the other's blind spot. The sample data needs both: about 86% o
 
 Each pass is its own candidate generator, so a new pass is a new class. Two limits keep the cost bounded:
 
-- Very frequent title tokens are skipped: a token found in more public products of the brand in the store than the frequent-token cutoff, such as the brand name in titles written "Merrell - …", or "moab" in 495 of the 2,392 Merrell titles of one store. The index keeps the count of each token, so checking it costs nothing ([D-004](decisions.md)).
+- Very frequent title tokens are skipped: a token found in more public products of the brand in the store than the frequent-token cutoff, such as the brand name in titles written "Merrell - …", or "moab" in 495 of the 2,392 Merrell titles of one store. The index keeps the count of each token, so checking it costs nothing. If every shared token is that frequent, the rarest ones are still used, so the cutoff never leaves a product without candidates from this pass ([D-004](decisions.md)).
 - Each pass returns at most K candidates per rival store, so one crowded store cannot push out the others. A product found through several GTINs takes one slot. A test proves the candidate set stays bounded when a whole store qualifies.
 
 Without them, a lookup could degenerate into comparing against a whole store.
