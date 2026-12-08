@@ -24,4 +24,24 @@ final class AmbiguityGuardTest extends TestCase
 
         self::assertEquals($candidates, (new AmbiguityGuard())->apply(...$candidates));
     }
+
+    public function testSeveralConnectionsInOneRivalStoreAreAllDemotedToSuggestions(): void
+    {
+        // Two different Buff neck warmers share one EAN in store 28349. The other store's code is made up.
+        $dryFlx = new ProductIdentity('28349', '100044', '');
+        $polar = new ProductIdentity('28349', '100072', '');
+        $otherStore = new ProductIdentity('28843', 'buff-polar', '');
+
+        $decided = (new AmbiguityGuard())->apply(
+            new DecidedCandidate($dryFlx, PairDecision::connection('trusted GTIN agrees'), new Score(0.7)),
+            new DecidedCandidate($polar, PairDecision::connection('trusted GTIN agrees'), new Score(0.9)),
+            new DecidedCandidate($otherStore, PairDecision::connection('trusted GTIN agrees'), new Score(0.8)),
+        );
+
+        self::assertEquals([
+            new DecidedCandidate($dryFlx, PairDecision::suggestion('several connections in one rival store'), new Score(0.7)),
+            new DecidedCandidate($polar, PairDecision::suggestion('several connections in one rival store'), new Score(0.9)),
+            new DecidedCandidate($otherStore, PairDecision::connection('trusted GTIN agrees'), new Score(0.8)),
+        ], $decided);
+    }
 }
