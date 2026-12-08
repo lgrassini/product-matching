@@ -7,12 +7,12 @@ A reliable product-matching workflow between a private catalogue and public riva
 ## Reading path
 
 1. This README: how to run it, what it does not do yet.
-2. [Design](docs/design.md): the workflow, the architecture and the domain model.
+2. [Design](docs/design.md): the workflow, the architecture, the data model, candidate generation, trade-offs and scale.
 3. [Matching strategy](docs/matching-strategy.md): how candidates are found and pairs decided.
 4. [Decisions](docs/decisions.md): each significant choice, with the alternatives discarded.
 5. The code path, from the outside in: [the acceptance test](tests/Acceptance/MatchCommandTest.php), [the command](src/Matching/Infrastructure/Cli/MatchCommand.php), [the use case](src/Matching/Application/MatchPrivateProduct.php) and [the matching outcome](src/Matching/Domain/Decision/MatchingOutcome.php).
 
-Also: the [glossary](docs/glossary.md), [data quality](docs/data-quality.md), the [roadmap](docs/roadmap.md) the prototype was built from, and how [AI was used](docs/ai-usage.md).
+Also: the [domain model](docs/domain-model.md), the [glossary](docs/glossary.md), [data quality](docs/data-quality.md), the [roadmap](docs/roadmap.md) the prototype was built from, and how [AI was used](docs/ai-usage.md).
 
 ## Setup
 
@@ -40,6 +40,8 @@ On the whole sample, writing the matches to a file:
 ```bash
 php -d memory_limit=2G bin/match data/use-case-private_products-intersport.csv data/use-case-public_products-final.csv > matches.jsonl
 ```
+
+On another dataset, such as a held-out one, run the same command with its two files. New attribute keys go in `config/ingestion.php`, and the rival stores of each private store in `config/matching.php` (by default, every public store in the input). Memory grows with the public products that share a GTIN or a brand with the private file.
 
 Each line of the output is one private product: its connections and suggestions, each with its decision, reason, method, score, evidence, the passes that found it, a timestamp, the policy version and a review snapshot, then the rival stores with no candidate and those with only non-matches. A summary goes to standard error. Thresholds, limits and rival stores are in `config/matching.php`; the attribute keys and aliases in `config/ingestion.php`.
 
@@ -75,7 +77,10 @@ composer deptrac
 
 - **Memory.** The public products worth comparing are kept in memory: 1.6 GB on the sample. Production needs real indexes (see the design).
 - **Every run starts from scratch.** There is no persistence: no existing connections, no rejected pairs, and each run reads and sanitizes the whole public file again.
-- **Suggestions cannot be accepted, rejected or expired yet.** The rules are designed (the private product's matches), not built.
+- **Suggestions cannot be accepted, rejected or expired.** The lifecycle is designed in the [domain model](docs/domain-model.md), not built ([D-021](docs/decisions.md)):
+  - It needs a match registry. Accept, reject and expire change state that must outlive the run, and there is no persistence, so the next run would forget every decision.
+  - Nothing would call it. Accept and reject come from match review, a UI the requirements leave out of scope; expiry comes from incremental re-matching on product changes. Both are designed only.
+  - The time budget went to what decides match quality: candidates, evidence and the confidence policy, run and tested end to end. The lifecycle adds no precision to a single run.
 - **Thresholds and weights are hand-set**, not measured: there is no labelled data, so precision and recall are unknown.
 - **Titles are compared word by word, in their own language.** Token Jaccard, no translation: a pair titled in two languages shares no words and stays a suggestion at best.
 - **Rival stores default to every public store in the input**, as the data has no list of followed stores.
@@ -83,11 +88,13 @@ composer deptrac
 
 ## What comes next
 
-1. The private product's matches: the aggregate that records each run and carries out accept, reject and expire.
-2. A labelled set of tricky pairs, to measure precision and recall and keep them from dropping when rules change.
-3. Persistence of the match registry, so existing connections and rejected pairs feed each run.
-4. Dedicated indexes (key-value for GTINs, a search engine for titles) filled once at ingestion, and incremental re-matching on product changes.
-5. Match review and quality monitoring.
+In order, each with the reason it comes first:
+
+1. **A labelled set of tricky pairs**, checked on every change. Precision of connections is the first goal, and today it is not measured: the thresholds are hand-set. Labels turn every later change into a measured one.
+2. **The private product's matches**: the aggregate that records each run and carries out accept, reject and expire. A suggestion is only useful once a reviewer can act on it, and these rules (never touch an existing connection, never propose a rejected pair again) protect precision across runs.
+3. **Persistence of the match registry**, so existing connections and rejected pairs feed each run. Without it every run starts from nothing, so a manual connection or a rejection is forgotten.
+4. **Dedicated indexes filled once at ingestion** (key-value for GTINs, a search engine for titles), **and incremental re-matching on product changes.** The in-memory index is the limit to scale (1.6 GB for the sample), and re-matching only what changed is what makes 775M missing connections reachable.
+5. **Match review and quality monitoring.** They close the loop: reviewer decisions become labels, and monitoring catches precision drift per store before customers do.
 
 ## Assumptions
 
