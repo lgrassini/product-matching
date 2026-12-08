@@ -17,6 +17,7 @@ use ProductMatching\Matching\Domain\Decision\GtinConflictRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Decision\SupportedGtinRule;
 use ProductMatching\Matching\Domain\Decision\TrustedGtinRule;
 use ProductMatching\Matching\Domain\Decision\WeightedScorer;
@@ -113,7 +114,7 @@ final class MatchPrivateProductTest extends TestCase
                 new MinimumScoreRule($minimumScore),
             ),
             new AmbiguityGuard(),
-            5,
+            new SuggestionLimit(5),
         );
     }
 }

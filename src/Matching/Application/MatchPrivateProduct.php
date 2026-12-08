@@ -11,6 +11,7 @@ use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\Scorer;
+use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Evidence\Comparator;
 use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Product\PrivateProduct;
@@ -31,7 +32,7 @@ final readonly class MatchPrivateProduct
         private Scorer $scorer,
         private ConfidencePolicy $policy,
         private AmbiguityGuard $guard,
-        private int $suggestionLimit,
+        private SuggestionLimit $suggestionLimit,
     ) {
     }
 

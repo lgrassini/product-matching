@@ -9,6 +9,7 @@ use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Product\ProductIdentity;
 
 final class MatchingOutcomeTest extends TestCase
@@ -21,7 +22,7 @@ final class MatchingOutcomeTest extends TestCase
         $strongSuggestion = self::decided('28349', 'moab-45', PairDecision::suggestion('score reaches the minimum'), 0.7);
         $nonMatch = self::decided('28349', 'moab-44', PairDecision::nonMatch('score below the minimum'), 0.2);
 
-        $outcome = MatchingOutcome::of(1, ['28843', '28349'], $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
+        $outcome = MatchingOutcome::of(new SuggestionLimit(1), ['28843', '28349'], $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
 
         self::assertEquals([$connection], $outcome->connections());
         self::assertEquals([$strongSuggestion], $outcome->suggestions());

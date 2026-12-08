@@ -26,7 +26,7 @@ final readonly class MatchingOutcome
     /**
      * @param list<string> $rivalStoreIds
      */
-    public static function of(int $suggestionLimit, array $rivalStoreIds, DecidedCandidate ...$decided): self
+    public static function of(SuggestionLimit $suggestionLimit, array $rivalStoreIds, DecidedCandidate ...$decided): self
     {
         $connections = [];
         $suggestions = [];
