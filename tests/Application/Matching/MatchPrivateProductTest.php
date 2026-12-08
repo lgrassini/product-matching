@@ -11,6 +11,8 @@ use ProductMatching\Matching\Domain\Candidate\FrequentTokenCutoff;
 use ProductMatching\Matching\Domain\Candidate\SameBrandAndTitleTokensPass;
 use ProductMatching\Matching\Domain\Candidate\SameGtinPass;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
+use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
+use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\ContradictionRule;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
@@ -104,7 +106,7 @@ final class MatchPrivateProductTest extends TestCase
     }
 
     /**
-     * Made-up configuration: K 10, frequent-token cutoff 1,000, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
+     * Made-up configuration: K 10, frequent-token cutoff 1,000, equivalence threshold 0.8, weights GTIN 4, brand 2, title 3, category 1, minimum score 0.5,
      * minimum trust source-derived, minimum title similarity 0.5, suggestion limit 5.
      */
     private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
@@ -129,7 +131,7 @@ final class MatchPrivateProductTest extends TestCase
                 ],
                 new MinimumScoreRule($minimumScore),
             ),
-            new AmbiguityGuard(),
+            new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8))),
             new SuggestionLimit(5),
         );
     }

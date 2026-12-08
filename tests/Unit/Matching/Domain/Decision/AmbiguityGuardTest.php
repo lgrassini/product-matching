@@ -24,7 +24,7 @@ final class AmbiguityGuardTest extends TestCase
             new DecidedCandidate(ProductBuilder::aProduct()->withIdentity('28349', 'moab-46')->buildPublic(), PairDecision::suggestion('score reaches the minimum'), new Score(0.6)),
         ];
 
-        self::assertEquals($candidates, (new AmbiguityGuard())->apply(...$candidates));
+        self::assertEquals($candidates, new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(...$candidates));
     }
 
     public function testSeveralConnectionsInOneRivalStoreAreAllDemotedToSuggestions(): void
@@ -34,7 +34,7 @@ final class AmbiguityGuardTest extends TestCase
         $polar = ProductBuilder::aProduct()->withIdentity('28349', '100072')->buildPublic();
         $otherStore = ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->buildPublic();
 
-        $decided = (new AmbiguityGuard())->apply(
+        $decided = new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(
             new DecidedCandidate($dryFlx, PairDecision::connection('trusted GTIN agrees'), new Score(0.7)),
             new DecidedCandidate($polar, PairDecision::connection('trusted GTIN agrees'), new Score(0.9)),
             new DecidedCandidate($otherStore, PairDecision::connection('trusted GTIN agrees'), new Score(0.8)),
