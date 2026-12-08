@@ -29,6 +29,27 @@ final readonly class Variant
     }
 
     /**
+     * True when the two variants are clearly different options: two different numbers ("47" and "41.5"), or letter
+     * size ranges that cannot overlap ("xs/s" and "l/xl"). Anything else that differs cannot be compared, so it is
+     * not a conflict ("m/l" and "l/xl" overlap; "tu" and "xl" are two words with no known alias).
+     */
+    public function conflictsWith(self $other): bool
+    {
+        if ($this->value === $other->value) {
+            return false;
+        }
+
+        if ($this->isNumber() && $other->isNumber()) {
+            return true;
+        }
+
+        $sizes = $this->letterSizeRange();
+        $otherSizes = $other->letterSizeRange();
+
+        return $sizes !== null && $otherSizes !== null && !$sizes->overlaps($otherSizes);
+    }
+
+    /**
      * A size written as a number: whole, decimal or with a fraction joined to it ("47", "41.5", "391/3" for 39⅓).
      */
     public function isNumber(): bool

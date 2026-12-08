@@ -8,9 +8,8 @@ use ProductMatching\Matching\Domain\Product\PrivateProduct;
 use ProductMatching\Matching\Domain\Product\PublicProduct;
 
 /**
- * Compares the normalised variants of a pair. The same variant agrees; two different numbers conflict.
- * Letter sizes compare as ranges: ranges that cannot overlap conflict, overlapping ones are unknown.
- * Without a variant on either side, the evidence is unknown.
+ * Compares the normalised variants of a pair. The same variant agrees; variants that conflict (see Variant) conflict.
+ * Any other difference, and a missing variant on either side, is unknown.
  */
 final readonly class VariantComparator implements Comparator
 {
@@ -26,16 +25,6 @@ final readonly class VariantComparator implements Comparator
             return VariantEvidence::agree();
         }
 
-        if ($privateVariant->isNumber() && $publicVariant->isNumber()) {
-            return VariantEvidence::conflict();
-        }
-
-        $privateSizes = $privateVariant->letterSizeRange();
-        $publicSizes = $publicVariant->letterSizeRange();
-        if ($privateSizes !== null && $publicSizes !== null) {
-            return $privateSizes->overlaps($publicSizes) ? VariantEvidence::unknown() : VariantEvidence::conflict();
-        }
-
-        return VariantEvidence::unknown();
+        return $privateVariant->conflictsWith($publicVariant) ? VariantEvidence::conflict() : VariantEvidence::unknown();
     }
 }
