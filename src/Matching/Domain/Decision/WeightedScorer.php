@@ -19,6 +19,15 @@ final readonly class WeightedScorer implements Scorer
     public function __construct(
         private array $weights,
     ) {
+        if ($weights === []) {
+            throw InvalidWeights::none();
+        }
+
+        foreach ($weights as $kind => $weight) {
+            if ($weight <= 0.0) {
+                throw InvalidWeights::notPositive($kind, $weight);
+            }
+        }
     }
 
     public function score(PairEvidence $pairEvidence): Score
