@@ -178,11 +178,11 @@ The most important matching cases, each covered by a test:
 - Two qualifying products in one rival store that differ from each other (e.g. two products sharing a wrong EAN) → both suggestions (ambiguity guard).
 - More suggestions than the limit across rival stores → only the top N kept.
 - Inactive public products → never candidates.
-- Rival store with a manual connection → connection untouched; only an equivalent offer of it can be added.
+- Rival store with a manual connection → connection untouched; only an equivalent offer of it can be added (designed only: the prototype starts with no existing connections).
 - Very frequent title token → does not blow up the candidate set (in the prototype, K bounds it; the frequent-token cutoff is designed only).
 - Adding an automatic connection that is not an equivalent offer to a rival store that already has one → throws (the safety net).
 - Suggestion transitions: a pending suggestion can be accepted, rejected or expired; any other transition throws.
-- A suggestion for a rejected pair → dropped before the suggestion limit, so a lower-ranked suggestion takes its slot.
+- A suggestion for a rejected pair → dropped before the suggestion limit, so a lower-ranked suggestion takes its slot (designed only: it needs the match registry).
 - Score outside 0–1 → throws.
 - Unknown private product → the use case throws (designed only); no rival stores → empty outcome.
 - Rival store with no candidates vs one whose candidates are all non-matches → reported differently.
