@@ -11,8 +11,11 @@ namespace ProductMatching\Matching\Domain\Decision;
  */
 final readonly class AmbiguityGuard
 {
+    /**
+     * @param EquivalentOffers $equivalentOffers public, so the connections it keeps are checked with the same rule
+     */
     public function __construct(
-        private EquivalentOffers $equivalentOffers,
+        public EquivalentOffers $equivalentOffers,
     ) {
     }
 

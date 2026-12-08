@@ -137,7 +137,6 @@ final class MatchPrivateProductTest extends TestCase
     private static function matchPrivateProduct(InMemoryProductIndex $index): MatchPrivateProduct
     {
         $minimumScore = new Score(0.5);
-        $equivalentOffers = new EquivalentOffers(new EquivalenceThreshold(0.8));
 
         return new MatchPrivateProduct(
             [new SameGtinPass($index, new CandidateLimit(10)), new SameBrandAndTitleTokensPass($index, new CandidateLimit(10), new FrequentTokenCutoff(1000))],
@@ -157,8 +156,7 @@ final class MatchPrivateProductTest extends TestCase
                 ],
                 new MinimumScoreRule($minimumScore),
             ),
-            new AmbiguityGuard($equivalentOffers),
-            $equivalentOffers,
+            new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8))),
             new SuggestionLimit(5),
         );
     }
