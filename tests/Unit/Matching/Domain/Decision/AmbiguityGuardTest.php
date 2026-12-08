@@ -6,12 +6,12 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\AmbiguityGuard;
-use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\EquivalenceThreshold;
 use ProductMatching\Matching\Domain\Decision\EquivalentOffers;
 use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
+use ProductMatching\Tests\Builder\DecidedCandidateBuilder;
 use ProductMatching\Tests\Builder\ProductBuilder;
 
 final class AmbiguityGuardTest extends TestCase
@@ -20,9 +20,9 @@ final class AmbiguityGuardTest extends TestCase
     {
         // Real store IDs from the sample, made-up product codes.
         $candidates = [
-            new DecidedCandidate(ProductBuilder::aProduct()->withIdentity('28349', 'moab-47')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
-            new DecidedCandidate(ProductBuilder::aProduct()->withIdentity('28843', 'moab-47')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
-            new DecidedCandidate(ProductBuilder::aProduct()->withIdentity('28349', 'moab-46')->buildPublic(), PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision), new Score(0.6)),
+            DecidedCandidateBuilder::decided(ProductBuilder::aProduct()->withIdentity('28349', 'moab-47')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
+            DecidedCandidateBuilder::decided(ProductBuilder::aProduct()->withIdentity('28843', 'moab-47')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
+            DecidedCandidateBuilder::decided(ProductBuilder::aProduct()->withIdentity('28349', 'moab-46')->buildPublic(), PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision), new Score(0.6)),
         ];
 
         self::assertEquals($candidates, new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(...$candidates));
@@ -36,15 +36,15 @@ final class AmbiguityGuardTest extends TestCase
         $otherStore = ProductBuilder::aProduct()->withIdentity('28843', 'buff-polar')->buildPublic();
 
         $decided = new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(
-            new DecidedCandidate($dryFlx, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.7)),
-            new DecidedCandidate($polar, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
-            new DecidedCandidate($otherStore, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
+            DecidedCandidateBuilder::decided($dryFlx, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.7)),
+            DecidedCandidateBuilder::decided($polar, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
+            DecidedCandidateBuilder::decided($otherStore, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
         );
 
         self::assertEquals([
-            new DecidedCandidate($dryFlx, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.7)),
-            new DecidedCandidate($polar, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.9)),
-            new DecidedCandidate($otherStore, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
+            DecidedCandidateBuilder::decided($dryFlx, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.7)),
+            DecidedCandidateBuilder::decided($polar, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.9)),
+            DecidedCandidateBuilder::decided($otherStore, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
         ], $decided);
     }
 
@@ -54,8 +54,8 @@ final class AmbiguityGuardTest extends TestCase
         // the customer gets both prices. Threshold 0.8.
         $cap = ProductBuilder::aProduct()->withGtin('00036702211000')->withBrand('Tyr');
         $candidates = [
-            new DecidedCandidate($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
-            new DecidedCandidate($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.85)),
+            DecidedCandidateBuilder::decided($cap->withIdentity('28843', '2895345')->withTitle('Bonnet de bain latex Tyr Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
+            DecidedCandidateBuilder::decided($cap->withIdentity('28843', '2287988')->withTitle('Bonnet de Bain Tyr Solid Latex Blanc Tyr')->buildPublic(), PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.85)),
         ];
 
         self::assertEquals($candidates, new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(...$candidates));
@@ -72,15 +72,15 @@ final class AmbiguityGuardTest extends TestCase
         $juniorCap = $cap->withIdentity('28843', 'junior-cap')->withTitle('Bonnet de bain latex Tyr Blanc Junior Tyr')->buildPublic();
 
         $decided = new AmbiguityGuard(new EquivalentOffers(new EquivalenceThreshold(0.8)))->apply(
-            new DecidedCandidate($latexCap, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
-            new DecidedCandidate($solidCap, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.85)),
-            new DecidedCandidate($juniorCap, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
+            DecidedCandidateBuilder::decided($latexCap, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.9)),
+            DecidedCandidateBuilder::decided($solidCap, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.85)),
+            DecidedCandidateBuilder::decided($juniorCap, PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), new Score(0.8)),
         );
 
         self::assertEquals([
-            new DecidedCandidate($latexCap, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.9)),
-            new DecidedCandidate($solidCap, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.85)),
-            new DecidedCandidate($juniorCap, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.8)),
+            DecidedCandidateBuilder::decided($latexCap, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.9)),
+            DecidedCandidateBuilder::decided($solidCap, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.85)),
+            DecidedCandidateBuilder::decided($juniorCap, PairDecision::suggestion('several connections in one rival store', MatchingMethod::DeterministicRule), new Score(0.8)),
         ], $decided);
     }
 }
