@@ -28,6 +28,20 @@ final class SameGtinPassTest extends TestCase
         self::assertEquals([$inRivalStore], (new SameGtinPass($index, new CandidateLimit(10)))->candidatesFor($private, ['28349']));
     }
 
+    public function testAProductSharingTwoGtinsTakesOneSlotOfTheLimit(): void
+    {
+        // Buff DryFlx's real EANs in store 28349: it shares two with the private product, Polar shares one. K = 2 is made up.
+        $private = ProductBuilder::aProduct()->withGtin('07613418016988')->withGtin('08428927369161')->buildPrivate();
+        $dryFlx = ProductBuilder::aProduct()->withIdentity('28349', '100044')->withGtin('08428927369161')->withGtin('07613418016988')->buildPublic();
+        $polar = ProductBuilder::aProduct()->withIdentity('28349', '100072')->withGtin('08428927369161')->buildPublic();
+
+        $index = new InMemoryProductIndex();
+        $index->add($dryFlx);
+        $index->add($polar);
+
+        self::assertEquals([$dryFlx, $polar], (new SameGtinPass($index, new CandidateLimit(2)))->candidatesFor($private, ['28349']));
+    }
+
     public function testARestrictedCirculationNumberFindsNoCandidates(): void
     {
         // A real in-store number (EAN-13 starting with 2) from the private sample. The public product and K = 10 are made up.
