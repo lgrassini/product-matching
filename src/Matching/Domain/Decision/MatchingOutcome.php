@@ -6,8 +6,8 @@ namespace ProductMatching\Matching\Domain\Decision;
 
 /**
  * The result of one matching run for one private product: its new connections and its ranked suggestions,
- * each linking the private product to a public product, with a reason. Non-matches are dropped. For a rival store with neither, it tells whether no candidate was found
- * or every candidate was a non-match. Built once, never changed.
+ * each linking the private product to a public product, with a reason. Non-matches are dropped. For a rival store
+ * with neither, it tells whether no candidate was found or every candidate was a non-match. Built once, never changed.
  */
 final readonly class MatchingOutcome
 {
