@@ -12,4 +12,10 @@ if ($argc !== 3) {
     exit(2);
 }
 
-exit(new MatchCommand(__DIR__ . '/../config/ingestion.php', __DIR__ . '/../config/matching.php')->run($argv[1], $argv[2], STDOUT, STDERR));
+try {
+    exit(new MatchCommand(__DIR__ . '/../config/ingestion.php', __DIR__ . '/../config/matching.php')->run($argv[1], $argv[2], STDOUT, STDERR));
+} catch (\Throwable $error) {
+    // A file that cannot be read or a broken configuration stops the run with one line of explanation, not a stack trace.
+    fwrite(STDERR, 'bin/match: ' . $error->getMessage() . "\n");
+    exit(1);
+}

@@ -23,7 +23,7 @@ final readonly class CsvFileReader
      */
     public function rows(): \Generator
     {
-        $file = fopen($this->path, 'r');
+        $file = @fopen($this->path, 'r'); // The failure is reported by the exception below, not by a PHP warning.
         if ($file === false) {
             throw new \RuntimeException(sprintf('Cannot open %s.', $this->path));
         }
@@ -51,7 +51,7 @@ final readonly class CsvFileReader
      */
     public function rowAt(int $offset): array
     {
-        $file = fopen($this->path, 'r');
+        $file = @fopen($this->path, 'r'); // The failure is reported by the exception below, not by a PHP warning.
         if ($file === false) {
             throw new \RuntimeException(sprintf('Cannot open %s.', $this->path));
         }

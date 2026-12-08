@@ -56,6 +56,16 @@ final class MatchCommandTest extends TestCase
         self::assertStringContainsString('candidates decided: 8', $summary);
     }
 
+    public function testAFileThatCannotBeOpenedStopsTheRunWithOneLineOfExplanation(): void
+    {
+        // Made up: a private file that does not exist. The run must fail with a message, not a PHP stack trace.
+        [$exitCode, $output, $errors] = self::runMatch(self::FIXTURES . '/no_such_file.csv', self::FIXTURES . '/public_products.csv');
+
+        self::assertSame(1, $exitCode);
+        self::assertSame([], $output);
+        self::assertSame("bin/match: Cannot open " . self::FIXTURES . "/no_such_file.csv.\n", $errors);
+    }
+
     /**
      * @return array{connections: list<string>, suggestions: list<string>, rivalStoresWithoutCandidates: list<string>, rivalStoresWithOnlyNonMatches: list<string>}
      */
