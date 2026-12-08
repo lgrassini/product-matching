@@ -7,6 +7,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
+use ProductMatching\Matching\Domain\Decision\ContradictionRule;
 use ProductMatching\Matching\Domain\Decision\MinimumScoreRule;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
@@ -15,6 +16,7 @@ use ProductMatching\Matching\Domain\Evidence\GtinEvidence;
 use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 use ProductMatching\Matching\Domain\Evidence\TitleEvidence;
 use ProductMatching\Matching\Domain\Evidence\VariantEvidence;
+use ProductMatching\Matching\Domain\Product\TrustLevel;
 
 final class ConfidencePolicyTest extends TestCase
 {
@@ -27,7 +29,9 @@ final class ConfidencePolicyTest extends TestCase
         // Made-up configuration: minimum score 0.5.
         $minimumScore = new Score(0.5);
         $policy = new ConfidencePolicy(
-            [],
+            [
+                new ContradictionRule(),
+            ],
             new MinimumScoreRule($minimumScore),
         );
 
@@ -41,6 +45,19 @@ final class ConfidencePolicyTest extends TestCase
      */
     public static function pairs(): iterable
     {
+        // 1. A hard contradiction wins over everything, even an explicit GTIN.
+        yield 'brand conflict' => [
+            self::evidence(GtinEvidence::agree(TrustLevel::Explicit), BrandEvidence::conflict(), VariantEvidence::agree(), 0.9),
+            0.9,
+            PairDecision::nonMatch('brand conflict'),
+        ];
+        // Merrell MOAB 3 GTX: size 47 against 41.5, sharing an inferred EAN in store 28349.
+        yield 'variant conflict' => [
+            self::evidence(GtinEvidence::agree(TrustLevel::Inferred), BrandEvidence::agree(), VariantEvidence::conflict(), 0.9),
+            0.9,
+            PairDecision::nonMatch('variant conflict'),
+        ];
+
         // 5. Otherwise the score decides.
         yield 'no GTIN, score above the minimum' => [
             self::evidence(GtinEvidence::unknown(), BrandEvidence::agree(), VariantEvidence::agree(), 0.6),
