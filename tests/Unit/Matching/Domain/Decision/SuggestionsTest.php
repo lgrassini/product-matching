@@ -6,6 +6,7 @@ namespace ProductMatching\Tests\Unit\Matching\Domain\Decision;
 
 use PHPUnit\Framework\TestCase;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
+use ProductMatching\Matching\Domain\Decision\InvalidSuggestionLimit;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\Suggestions;
@@ -23,6 +24,14 @@ final class SuggestionsTest extends TestCase
         $suggestions = new Suggestions(2, $low, $high, $middle);
 
         self::assertEquals([$high, $middle], $suggestions->toList());
+    }
+
+    public function testASuggestionLimitBelowOneIsRejected(): void
+    {
+        // Made-up limit just below the smallest valid one.
+        $this->expectException(InvalidSuggestionLimit::class);
+
+        new Suggestions(0);
     }
 
     private static function suggestion(string $storeId, string $code, float $score): DecidedCandidate
