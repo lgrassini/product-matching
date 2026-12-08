@@ -25,7 +25,7 @@ final readonly class ProductFileReader
     /**
      * @return \Generator<int, PublicProduct>
      */
-    public function publicProducts(): \Generator
+    public function eligiblePublicProducts(): \Generator
     {
         foreach ($this->csvFileReader->rows() as $row) {
             try {

@@ -60,7 +60,7 @@ final class ProductFileReaderTest extends TestCase
 
         $identities = array_map(
             static fn (PublicProduct $product): ProductIdentity => $product->identity,
-            iterator_to_array($reader->publicProducts(), false),
+            iterator_to_array($reader->eligiblePublicProducts(), false),
         );
 
         self::assertEquals(
@@ -86,7 +86,7 @@ final class ProductFileReaderTest extends TestCase
 
         $identities = array_map(
             static fn (PublicProduct $product): ProductIdentity => $product->identity,
-            iterator_to_array($reader->publicProducts(), false),
+            iterator_to_array($reader->eligiblePublicProducts(), false),
         );
 
         self::assertEquals(
