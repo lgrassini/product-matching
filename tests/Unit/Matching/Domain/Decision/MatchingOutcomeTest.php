@@ -12,6 +12,7 @@ use ProductMatching\Matching\Domain\Decision\MatchIdentity;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
 use ProductMatching\Matching\Domain\Decision\MatchingMethod;
 use ProductMatching\Matching\Domain\Decision\PairDecision;
+use ProductMatching\Matching\Domain\Decision\PolicyVersion;
 use ProductMatching\Matching\Domain\Decision\ProductMatch;
 use ProductMatching\Matching\Domain\Decision\Score;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
@@ -29,7 +30,7 @@ final class MatchingOutcomeTest extends TestCase
         $strongSuggestion = self::decided('28349', 'moab-45', PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision), 0.7);
         $nonMatch = self::decided('28349', 'moab-44', PairDecision::nonMatch('score below the minimum', MatchingMethod::AutomatedDecision), 0.2);
 
-        $outcome = MatchingOutcome::of(new ProductIdentity('77210', 'moab-3-gtx', '47'), new \DateTimeImmutable('2026-12-08T10:00:00+00:00'), new SuggestionLimit(1), new EquivalentOffers(new EquivalenceThreshold(0.8)), ['28843', '28349'], $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
+        $outcome = MatchingOutcome::of(new ProductIdentity('77210', 'moab-3-gtx', '47'), new \DateTimeImmutable('2026-12-08T10:00:00+00:00'), new PolicyVersion('2026-12-08.1'), new SuggestionLimit(1), new EquivalentOffers(new EquivalenceThreshold(0.8)), ['28843', '28349'], $connection, $weakSuggestion, $strongSuggestion, $nonMatch);
 
         self::assertEquals([new ProductIdentity('28843', 'moab-47', '')], self::publicIdentities($outcome->connections()));
         self::assertEquals([new ProductIdentity('28349', 'moab-45', '')], self::publicIdentities($outcome->suggestions()));
@@ -42,7 +43,7 @@ final class MatchingOutcomeTest extends TestCase
         $connection = self::decided('28843', 'moab-47', PairDecision::connection('trusted GTIN agrees', MatchingMethod::DeterministicRule), 0.8);
         $suggestion = self::decided('28349', 'moab-46', PairDecision::suggestion('score reaches the minimum', MatchingMethod::AutomatedDecision), 0.6);
 
-        $outcome = MatchingOutcome::of($private, new \DateTimeImmutable('2026-12-08T10:00:00+00:00'), new SuggestionLimit(5), new EquivalentOffers(new EquivalenceThreshold(0.8)), ['28843', '28349'], $connection, $suggestion);
+        $outcome = MatchingOutcome::of($private, new \DateTimeImmutable('2026-12-08T10:00:00+00:00'), new PolicyVersion('2026-12-08.1'), new SuggestionLimit(5), new EquivalentOffers(new EquivalenceThreshold(0.8)), ['28843', '28349'], $connection, $suggestion);
 
         self::assertEquals(new MatchIdentity($private, new ProductIdentity('28843', 'moab-47', '')), $outcome->connections()[0]->identity);
         self::assertEquals(new MatchIdentity($private, new ProductIdentity('28349', 'moab-46', '')), $outcome->suggestions()[0]->identity);

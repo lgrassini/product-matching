@@ -11,6 +11,7 @@ use ProductMatching\Matching\Domain\Decision\Clock;
 use ProductMatching\Matching\Domain\Decision\ConfidencePolicy;
 use ProductMatching\Matching\Domain\Decision\DecidedCandidate;
 use ProductMatching\Matching\Domain\Decision\MatchingOutcome;
+use ProductMatching\Matching\Domain\Decision\PolicyVersion;
 use ProductMatching\Matching\Domain\Decision\Scorer;
 use ProductMatching\Matching\Domain\Decision\SuggestionLimit;
 use ProductMatching\Matching\Domain\Evidence\Comparator;
@@ -20,7 +21,7 @@ use ProductMatching\Matching\Domain\Product\PrivateProduct;
 /**
  * Use case: match one private product against the active public products of the rival stores.
  * Candidates, then evidence and a score per pair, then the confidence policy, the ambiguity guard and the suggestion limit.
- * Every match of one run is stamped with the same time from the clock.
+ * Every match of one run is stamped with the same time from the clock, and the policy version.
  */
 final readonly class MatchPrivateProduct
 {
@@ -36,6 +37,7 @@ final readonly class MatchPrivateProduct
         private AmbiguityGuard $guard,
         private SuggestionLimit $suggestionLimit,
         private Clock $clock,
+        private PolicyVersion $policyVersion,
     ) {
     }
 
@@ -59,6 +61,7 @@ final readonly class MatchPrivateProduct
         return MatchingOutcome::of(
             $product->identity,
             $this->clock->now(),
+            $this->policyVersion,
             $this->suggestionLimit,
             $this->guard->equivalentOffers,
             $rivalStoreIds,

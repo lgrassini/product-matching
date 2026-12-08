@@ -9,7 +9,7 @@ use ProductMatching\Matching\Domain\Evidence\PairEvidence;
 
 /**
  * A match: a connection or a suggestion linking a private product to a public product, with its decision, the passes
- * that found it, its evidence, its score and when it was matched.
+ * that found it, its evidence, its score, when it was matched and the policy version that decided it.
  * Named ProductMatch because match is a PHP keyword.
  */
 final readonly class ProductMatch
@@ -21,6 +21,7 @@ final readonly class ProductMatch
         public PairEvidence $evidence,
         public Score $score,
         public \DateTimeImmutable $matchedAt,
+        public PolicyVersion $policyVersion,
     ) {
     }
 }

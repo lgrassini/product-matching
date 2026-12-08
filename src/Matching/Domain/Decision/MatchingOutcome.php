@@ -33,6 +33,7 @@ final readonly class MatchingOutcome
     public static function of(
         ProductIdentity $privateIdentity,
         \DateTimeImmutable $matchedAt,
+        PolicyVersion $policyVersion,
         SuggestionLimit $suggestionLimit,
         EquivalentOffers $equivalentOffers,
         array $rivalStoreIds,
@@ -66,8 +67,8 @@ final readonly class MatchingOutcome
         }
 
         return new self(
-            self::matches($privateIdentity, $matchedAt, (new Connections($equivalentOffers, ...$connections))->toList()),
-            self::matches($privateIdentity, $matchedAt, (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
+            self::matches($privateIdentity, $matchedAt, $policyVersion, (new Connections($equivalentOffers, ...$connections))->toList()),
+            self::matches($privateIdentity, $matchedAt, $policyVersion, (new Suggestions($suggestionLimit, ...$suggestions))->toList()),
             $withoutCandidates,
             $withOnlyNonMatches,
         );
@@ -110,7 +111,7 @@ final readonly class MatchingOutcome
      *
      * @return list<ProductMatch>
      */
-    private static function matches(ProductIdentity $privateIdentity, \DateTimeImmutable $matchedAt, array $decided): array
+    private static function matches(ProductIdentity $privateIdentity, \DateTimeImmutable $matchedAt, PolicyVersion $policyVersion, array $decided): array
     {
         return array_map(
             static fn (DecidedCandidate $candidate): ProductMatch => new ProductMatch(
@@ -120,6 +121,7 @@ final readonly class MatchingOutcome
                 $candidate->evidence,
                 $candidate->score,
                 $matchedAt,
+                $policyVersion,
             ),
             $decided,
         );
