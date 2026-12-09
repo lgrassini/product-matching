@@ -1,0 +1,71 @@
+n,decision,reason,score,private,public,label,note
+1,connection,trusted GTIN agrees,0.807,77210/a54eb662/,28843/3685080/3171765.0,same,photos match
+2,connection,trusted GTIN agrees,0.694,77210/36b79708/,27916/BR941A05Y-A12/BR941A05Y-A120055000,same,photos match; 'gris' is Intersport's name for the off-white colourway
+3,connection,trusted GTIN agrees,0.706,77210/da14e980/,28843/3680723/3187310,same,photos match
+4,connection,trusted GTIN agrees,0.604,77210/09bcb6bb/,27916/AD542A5KU-A13/AD542A5KU-A130115000,same,photos match
+5,connection,trusted GTIN agrees,0.625,77210/acd460de/,27916/N1241A1BW-M12/N1241A1BW-M120070000,same,photos match
+6,connection,trusted GTIN agrees,0.715,77210/dad3b29c/,27916/S2341A0AB-B11/S2341A0AB-B110105000,same,photos match
+7,connection,trusted GTIN agrees,0.594,77210/7682d7d9/,27916/N1242A30L-Q12/N1242A30L-Q120014000,same,photos match
+8,connection,trusted GTIN agrees,0.694,77210/65f19dfa/,27916/M2742A0MY-K11/M2742A0MY-K110115000,same,photos match
+9,connection,trusted GTIN agrees,0.675,77210/25fbd714/,27916/UN242E0OJ-Q11/UN242E0OJ-Q1100XL000,same,photos match
+10,connection,trusted GTIN agrees,0.64,77210/c7b5ba74/,27916/PU115I000-K13/PU115I000-K130006000,same,photos match
+11,connection,trusted GTIN agrees,0.677,77210/9134d34a/,28510/47602/43890.0,same,photos match
+12,connection,trusted GTIN agrees,0.82,77210/4ba32132/,28843/3713771/3682182.0,same,photos match
+13,connection,trusted GTIN agrees,0.707,77210/c224e862/,27916/AS141A1G8-Q11/AS141A1G8-Q110055000,same,photos match
+14,connection,trusted GTIN agrees,0.747,77210/a77621d8/,28843/3677738/3180233.0,same,photos match; colour named differently (rose et orange / blanc corail)
+15,connection,trusted GTIN agrees,0.583,77210/aa72daa3/,27916/N1244E10V-Q11/N1244E10V-Q110ONE000,same,photos match
+16,connection,trusted GTIN agrees,0.762,77210/c1bdb49b/,100902/9180028597627751965/,same,photos match
+17,connection,trusted GTIN agrees,0.707,77210/d0aeebc0/,28510/1972619/1972602.0,same,photos match
+18,connection,trusted GTIN agrees,0.809,77210/d457c462/,28843/2994859/2980498.0,same,photos match
+19,connection,trusted GTIN agrees,0.713,77210/c892d46b/,28843/2561246/2533552.0,same,photos match
+20,connection,trusted GTIN agrees,0.79,77210/55554272/,28843/3718244/3711532.0,same,photos match
+21,connection,trusted GTIN agrees,0.76,77210/b7feccdd/,28843/3701711/3688726,same,photos match
+22,connection,trusted GTIN agrees,0.736,77210/8d9bc984/,26992/B07KSMR9KZ/winner,same,photos match; public has no size
+23,connection,trusted GTIN agrees,0.724,77210/bfb15e3a/,27916/AS143A0A2-K12/AS143A0A2-K120045000,same,photos match
+24,connection,trusted GTIN agrees,0.84,77210/cc9a0d07/,28843/3682953/3431051,same,photos match
+25,connection,trusted GTIN agrees,0.804,77210/7f82f2aa/,28843/3682922/3432874.0,same,photos match
+26,connection,trusted GTIN agrees,0.5,77210/78668082/,27916/N1241N04R-G11/N1241N04R-G110ONE000,same,"titles share no words, but both photos show the same 6-pack of headbands"
+27,connection,trusted GTIN agrees,0.761,77210/158206f4/,28843/1697997/1643933.0,same,photos match
+28,connection,trusted GTIN agrees,0.731,77210/126defc0/,27916/AS142A1DO-Q13/AS142A1DO-Q130115000,same,photos match
+29,connection,trusted GTIN agrees,0.661,77210/a75bbe80/,28510/1944824/1944567,same,photos match; Rebel V5
+30,connection,trusted GTIN agrees,0.815,77210/42ceb9d5/,28843/3677647/3180706.0,same,photos match
+31,connection,trusted GTIN agrees,0.67,77210/9a9bc962/,27916/ONM11A04B-F11/ONM11A04B-F110009000,same,photos match
+32,connection,trusted GTIN agrees,0.66,77210/29c0beb9/,28843/2649041/,same,photos match; public has no size
+33,connection,trusted GTIN agrees,0.68,77210/e77d7594/,28510/1963880/1963685,same,photos match
+34,connection,trusted GTIN agrees,0.85,77210/6a3b8da6/,28843/3683997/3660913.0,same,photos match
+35,connection,trusted GTIN agrees,0.731,77210/1d62a731/,27916/AS142A1DO-Q13/AS142A1DO-Q130095000,same,photos match
+36,connection,trusted GTIN agrees,0.644,77210/e12d7b49/,27916/ONM42A040-M11/ONM42A040-M110085000,same,photos match
+37,connection,trusted GTIN agrees,0.85,77210/16b2d5d9/,28843/3169769/3050854.0,same,photos match
+38,connection,trusted GTIN agrees,0.686,77210/907fdaa9/,27916/AS141A1FS-I11/AS141A1FS-I110005000,same,photos match
+39,connection,trusted GTIN agrees,0.731,77210/fab8411f/,27916/PU141A198-A11/PU141A198-A110040000,same,photos match
+40,connection,trusted GTIN agrees,0.81,77210/6666c5d9/,28843/2301955/2302702.0,unsure,"same garment in the photos, but size 36 vs 40 FR: two size systems for one EAN, or a wrong size"
+41,connection,trusted GTIN agrees,0.598,77210/bfb0ce76/,27916/N1241A1DK-K11/N1241A1DK-K110090000,same,photos match
+42,connection,trusted GTIN agrees,0.771,77210/e5dbbca0/,28843/2942691/,same,photos match; public has no size
+43,connection,trusted GTIN agrees,0.63,77210/d54e28ca/,28510/1872492/1872236,same,photos match
+44,connection,trusted GTIN agrees,0.717,77210/32b5c159/,27916/AS141A1HC-K11/AS141A1HC-K110010000,same,photos match
+45,connection,trusted GTIN agrees,0.6,77210/120b3f2d/,27916/ADQ41A01G-K11/ADQ41A01G-K110050000,same,photos match
+46,connection,trusted GTIN agrees,0.72,77210/38a6834c/,27916/AS142A165-A12/AS142A165-A120115000,same,photos match
+47,connection,"less trusted GTIN agrees, with the brand and a similar title",0.775,77210/15a31f56/,28349/148944/148944-41,same,photos match despite 'Rouge' in the private title
+48,connection,"less trusted GTIN agrees, with the brand and a similar title",0.759,77210/f31e2d0f/,28349/96160/96160-55,same,photos match
+49,connection,"less trusted GTIN agrees, with the brand and a similar title",0.789,77210/7dbbab3f/,28349/164363/164363-29,same,photos match
+50,connection,"less trusted GTIN agrees, with the brand and a similar title",0.825,77210/b1e05eec/,28349/159007/159007-37,same,photos match
+51,suggestion,score reaches the minimum,0.524,77210/bd4314d9/,934526/3443/,different,other model
+52,suggestion,score reaches the minimum,0.554,77210/26bfe25d/,26992/B0F9V9G9XB/winner,different,other model
+53,suggestion,score reaches the minimum,0.525,77210/d71e0aa3/,934526/118174/chaussures-color-250-oatmeal-fresh-air-chaussures-size-42,different,other model
+54,suggestion,score reaches the minimum,0.514,77210/2fa5fb1d/,934526/104149/chaussures-color-n2599-dark-grey-chaussures-size-46,different,"same model, other colour (beige vs dark grey) and size (44.5 vs 46)"
+55,suggestion,score reaches the minimum,0.65,77210/162752e9/,934526/6473/chaussures-color-bblc-chaussures-size-38,different,"same model, other colour (blue vs pink) and size (42 vs 38)"
+56,suggestion,score reaches the minimum,0.616,77210/dd5cdb31/,28843/2873354/,different,other model
+57,suggestion,score reaches the minimum,0.52,77210/2b80c528/,26992/B0H6XYX926/winner,different,"same model, other colour (blue vs crimson)"
+58,suggestion,score reaches the minimum,0.67,77210/07465c68/,26992/B0GJDVJ5W6/winner,different,"same model, women's vs men's version, other colour"
+59,suggestion,score reaches the minimum,0.504,77210/69a1b3c7/,27502/MIV9115-N8637/V00579474,different,"sibling model (Trekker Stretch Short III), other colour"
+60,suggestion,score reaches the minimum,0.623,77210/41b28235/,934526/86536/textile-color-505-black-black-wh-textile-size-110,unsure,same model and size 110; private photo shows a large white print the public one lacks
+61,suggestion,score reaches the minimum,0.521,77210/3fa0d8f0/,28349/38551/38551-172,different,other model
+62,suggestion,score reaches the minimum,0.526,77210/019fe3a8/,26992/B014ECF2RK/winner,different,other model
+63,suggestion,score reaches the minimum,0.569,77210/f3532c5f/,934526/116564/textile-color-noir-textile-size-s,different,other model (Essentials vs Adi365)
+64,suggestion,score reaches the minimum,0.568,77210/45ac6ab2/,934526/4689/,unsure,same model and colour; public has no size
+65,suggestion,score reaches the minimum,0.676,77210/a8250b40/,934526/86370/,different,"same model, other colour (white vs green)"
+66,suggestion,score reaches the minimum,0.554,77210/533631b9/,934526/125651/chaussures-color-250-simply-taupe-foggy-teal-chaussures-size-44,different,"same model, men's vs women's, other colour, size 44.5 vs 44"
+67,suggestion,score reaches the minimum,0.6,77210/ee3ac06f/,934526/126948/chaussures-color-urban-chic-black-lim-chaussures-size-46-2-3,different,"same model, other colour"
+68,suggestion,score reaches the minimum,0.54,77210/6932eb95/,934526/1355/textile-color-0247-black-noir-textile-size-m,different,"same model, other size (XS vs M)"
+69,suggestion,score reaches the minimum,0.525,77210/547286e9/,934526/118174/chaussures-color-103-white-orange-glow-chaussures-size-39-5,different,"same model, women's vs men's, other colour"
+70,suggestion,score reaches the minimum,0.534,77210/4ca1c454/,934526/96065/chaussures-color-black-black-alloy-chaussures-size-43-1-3,different,"other model (Reelax Break vs Reelax Slide), other colour"
