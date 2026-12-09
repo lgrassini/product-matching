@@ -57,6 +57,16 @@ The run on the whole sample above, with the shipped configuration, on an Apple M
 - 25 would-be connections were demoted to suggestions because several products in one rival store qualified.
 - No row was set aside.
 
+## Spot check
+
+A first measure of precision, on the run above. 50 connections and 20 suggestions were drawn at random (seed 20261208): 46 of the 25,954 connections by a trusted GTIN, all 4 connections by a less trusted GTIN with brand and title support, and 20 of the 64,848 suggestions. I labelled each pair by comparing titles, sizes and both product photos; an AI first pass proposed each label and I checked it. The labels are in [spot-check.csv](docs/spot-check.csv).
+
+- **Connections**: 49 the same product and variant, 0 wrong, 1 unsure (the same Speedo swimsuit, sized `36` in one store and `40 FR` in the other). With 0 wrong out of 49, the error rate is at most about 6% (95% upper bound). Titles alone would have misled: one pair shares no title word, but the photos show the same 6-pack of headbands.
+- **Suggestions**: 18 wrong, 2 unsure, none clearly right. Almost all are the right brand and model, or a sibling model, in another colour or size, or the men's version of a women's product. Keeping them out of the connections was right, but most would waste a reviewer's time: the public product often has no size, so the variant evidence is unknown, and titles do not tell colours apart.
+- **Recall finding**: public sizes written as `36 - 5.5` (EU then US) are not read as 36, so the variant evidence is unknown where it could agree.
+
+Limits: one labeller, one sample, and a small one. It shows connections are not often wrong; it cannot show a rate below a few percent. It does not measure recall. These labels are the seed of the labelled set (what comes next, step 1).
+
 ## Checks
 
 The same three checks run in CI:
@@ -81,7 +91,7 @@ composer deptrac
   - It needs a match registry. Accept, reject and expire change state that must outlive the run, and there is no persistence, so the next run would forget every decision.
   - Nothing would call it. Accept and reject come from match review, a UI the requirements leave out of scope; expiry comes from incremental re-matching on product changes. Both are designed only.
   - The time budget went to what decides match quality: candidates, evidence and the confidence policy, run and tested end to end. The lifecycle adds no precision to a single run.
-- **Thresholds and weights are hand-set**, not measured: there is no labelled data, so precision and recall are unknown.
+- **Thresholds and weights are hand-set**, not tuned on labelled data. Precision is only spot-checked on 70 pairs (see Spot check), and recall is unknown.
 - **Titles are compared word by word, in their own language.** Token Jaccard, no translation: a pair titled in two languages shares no words and stays a suggestion at best.
 - **Rival stores default to every public store in the input**, as the data has no list of followed stores.
 - **Single process.** No partitioning by store and no parallel runs.
@@ -90,7 +100,7 @@ composer deptrac
 
 In order, each with the reason it comes first:
 
-1. **A labelled set of tricky pairs**, checked on every change. Precision of connections is the first goal, and today it is not measured: the thresholds are hand-set. Labels turn every later change into a measured one.
+1. **A labelled set of tricky pairs**, checked on every change. Precision of connections is the first goal, and today it is only spot-checked: the thresholds are hand-set. Labels turn every later change into a measured one, starting from the spot check's 70 pairs.
 2. **The private product's matches**: the aggregate that records each run and carries out accept, reject and expire. A suggestion is only useful once a reviewer can act on it, and these rules (never touch an existing connection, never propose a rejected pair again) protect precision across runs.
 3. **Persistence of the match registry**, so existing connections and rejected pairs feed each run. Without it every run starts from nothing, so a manual connection or a rejection is forgotten.
 4. **Dedicated indexes filled once at ingestion** (key-value for GTINs, a search engine for titles), **and incremental re-matching on product changes.** The in-memory index is the limit to scale (1.6 GB for the sample), and re-matching only what changed is what makes 775M missing connections reachable.
